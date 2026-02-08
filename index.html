@@ -1,0 +1,4266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVIMS Attendance Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: containerFadeIn 0.8s ease-out;
+        }
+
+        @keyframes containerFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: headerShine 8s linear infinite;
+        }
+
+        @keyframes headerShine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p { position: relative; z-index: 1; }
+
+        .affiliation {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 0.8em;
+            opacity: 0.9;
+            z-index: 1;
+        }
+
+        .nav-bar {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input, button {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        button:active::after { width: 200px; height: 200px; }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active { transform: translateY(0); }
+
+        .admin-btn { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .download-btn { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+
+        .content {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .password-section {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        .password-box {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .password-box h2 { margin-bottom: 20px; color: #333; }
+        .password-box input { width: 100%; max-width: 300px; margin: 15px 0; }
+
+        .attendance-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .student-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 200px;
+            gap: 15px;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+            scroll-margin-top: 20px;
+        }
+
+        .student-row:hover { background: #e9ecef; }
+
+        .student-row.focused {
+            background: linear-gradient(135deg, #d4e4ff 0%, #e8d4ff 100%);
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            border: 2px solid #667eea;
+        }
+
+        .student-row.marked-present { border-left: 5px solid #38ef7d; }
+        .student-row.marked-absent { border-left: 5px solid #ff6a00; }
+
+        .roll-number {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.present {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 0 10px rgba(56, 239, 125, 0.6);
+        }
+
+        .status-dot.absent {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            box-shadow: 0 0 10px rgba(255, 106, 0, 0.6);
+        }
+
+        .attendance-btns { display: flex; gap: 10px; }
+
+        .present-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            flex: 1;
+        }
+
+        .absent-btn {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            flex: 1;
+        }
+
+        .present-btn.active {
+            box-shadow: 0 0 20px rgba(56, 239, 125, 0.6);
+            transform: scale(1.05);
+        }
+
+        .absent-btn.active {
+            box-shadow: 0 0 20px rgba(255, 106, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .done-section { margin-top: 30px; text-align: center; }
+
+        .done-btn {
+            padding: 15px 50px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            animation: slideIn 0.3s ease-out;
+            z-index: 2000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .message.success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .message.error { background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%); }
+
+        .admin-panel { display: grid; gap: 30px; }
+
+        .admin-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .admin-section h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-section h3::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, transparent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label { font-weight: 600; color: #333; }
+
+        .teacher-list { display: grid; gap: 15px; margin-top: 15px; }
+
+        .teacher-item {
+            display: grid;
+            grid-template-columns: 1fr 150px 150px 100px;
+            gap: 10px;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            padding: 8px 15px;
+        }
+
+        .student-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .student-item {
+            display: grid;
+            grid-template-columns: 100px 1fr 100px;
+            gap: 15px;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .timer-info {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .download-section { margin-top: 20px; }
+
+        .download-list { display: grid; gap: 10px; margin-top: 15px; }
+
+        .download-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .date-selector {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .subject-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #e0e5ec 0%, #f8f9fa 100%);
+            border-radius: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-item.present-stat { border-left: 4px solid #38ef7d; }
+        .stat-item.absent-stat { border-left: 4px solid #ff6a00; }
+        .stat-item.pending-stat { border-left: 4px solid #667eea; }
+
+        .keyboard-hint {
+            background: linear-gradient(135deg, #ffeaa7 0%, #dfe6e9 100%);
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .keyboard-hint kbd {
+            background: #333;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 1.1em;
+            margin: 0 5px;
+            box-shadow: 0 3px 0 #111;
+        }
+
+        /* Quote Animation Styles */
+        .intro-animation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 350px;
+            padding: 40px;
+        }
+
+        .quote-container {
+            max-width: 800px;
+            width: 100%;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .quote-box {
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            width: 100%;
+            transition: all 0.5s ease;
+        }
+
+        .quote-text {
+            font-size: 1.5em;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 80px;
+            transition: color 0.5s ease;
+        }
+
+        .quote-author {
+            font-size: 1.1em;
+            font-weight: 700;
+            text-align: right;
+            opacity: 0.9;
+            transition: color 0.5s ease;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background: currentColor;
+            margin-left: 5px;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .college-intro {
+            text-align: center;
+            animation: collegeAppear 1s ease-out;
+        }
+
+        @keyframes collegeAppear {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .college-name {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glowPulse 2s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 107, 53, 0.5)); }
+            50% { filter: drop-shadow(0 0 25px rgba(255, 107, 53, 0.8)); }
+        }
+
+        .college-fullname {
+            font-size: 1.3em;
+            color: #ff6b35;
+            font-weight: 600;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease-out 0.3s backwards;
+        }
+
+        .select-prompt {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 20px;
+            animation: fadeInUp 0.8s ease-out 0.6s backwards;
+        }
+
+        .om-symbol {
+            font-size: 3em;
+            color: #ff6b35;
+            animation: rotateIn 1s ease-out;
+            margin-bottom: 15px;
+        }
+
+        @keyframes rotateIn {
+            from { opacity: 0; transform: rotate(-180deg) scale(0); }
+            to { opacity: 1; transform: rotate(0) scale(1); }
+        }
+
+        .decorative-line {
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ff6b35, transparent);
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+
+        /* Enhanced Contact Section */
+        .contact-section {
+            margin-top: 40px;
+            padding: 40px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+            background-size: 200% 200%;
+            animation: contactGradient 5s ease infinite, fadeInUp 0.8s ease-out 0.9s backwards;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes contactGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .contact-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+            animation: contactShine 10s linear infinite;
+        }
+
+        @keyframes contactShine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .contact-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.5em;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .contact-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            margin: 15px auto 0;
+            animation: titleLine 2s ease-in-out infinite;
+        }
+
+        @keyframes titleLine {
+            0%, 100% { width: 80px; opacity: 0.5; }
+            50% { width: 150px; opacity: 1; }
+        }
+
+        .contact-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .contact-item:hover::before { left: 100%; }
+
+        .contact-item:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .contact-icon {
+            font-size: 1.8em;
+            animation: iconBounce 2s ease-in-out infinite;
+        }
+
+        .contact-item:nth-child(1) .contact-icon { animation-delay: 0s; }
+        .contact-item:nth-child(2) .contact-icon { animation-delay: 0.2s; }
+        .contact-item:nth-child(3) .contact-icon { animation-delay: 0.4s; }
+        .contact-item:nth-child(4) .contact-icon { animation-delay: 0.6s; }
+        .contact-item:nth-child(5) .contact-icon { animation-delay: 0.8s; }
+        .contact-item:nth-child(6) .contact-icon { animation-delay: 1s; }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .contact-text { display: flex; flex-direction: column; }
+
+        .contact-label {
+            font-size: 0.75em;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-value {
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        /* Floating Icons */
+        .floating-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 1.5em;
+            opacity: 0.1;
+            animation: floatIcon 20s linear infinite;
+        }
+
+        @keyframes floatIcon {
+            0% { transform: translateY(100%) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.1; }
+            90% { opacity: 0.1; }
+            100% { transform: translateY(-100%) rotate(360deg); opacity: 0; }
+        }
+
+        /* Section Tabs */
+        .section-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .section-tab {
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: #e9ecef;
+            color: #333;
+            border: 2px solid transparent;
+        }
+
+        .section-tab:hover { background: #dee2e6; }
+
+        .section-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Admin Panel Enhanced */
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .admin-header h2 { position: relative; z-index: 1; }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .admin-stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .admin-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .admin-stat-card .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .admin-stat-card .stat-label { color: #666; font-size: 0.9em; }
+
+        .subject-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .subject-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        /* Department Selection Styles */
+        .dept-select-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            padding: 40px;
+        }
+
+        .dept-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .dept-card {
+            padding: 30px 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .dept-card:hover::before { left: 100%; }
+
+        .dept-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .dept-card.active {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 10px 30px rgba(56, 239, 125, 0.4);
+        }
+
+        .dept-card h3 { font-size: 1.5em; margin-bottom: 5px; }
+        .dept-card p { font-size: 0.85em; opacity: 0.9; }
+
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(102, 126, 234, 0.05);
+            margin: 20px 0;
+        }
+
+        .file-upload-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #764ba2;
+        }
+
+        .file-upload-area.dragover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #38ef7d;
+        }
+
+        .file-upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            animation: uploadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes uploadBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Bulk Add Styles */
+        .bulk-add-section {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #4caf50;
+        }
+
+        .bulk-inputs {
+            display: grid;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .bulk-input-row {
+            display: grid;
+            grid-template-columns: 50px 150px 1fr 50px;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.3em; }
+            .nav-bar { flex-direction: column; }
+
+            .student-row {
+                grid-template-columns: 60px 1fr;
+                gap: 10px;
+            }
+
+            .attendance-btns { grid-column: 1 / -1; }
+            .teacher-item, .student-item { grid-template-columns: 1fr; }
+            .quote-text { font-size: 1.2em; }
+            .college-name { font-size: 1.8em; }
+            .contact-grid { flex-direction: column; align-items: center; }
+            .dept-cards { flex-direction: column; }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        .subject-teacher-select {
+            margin: 20px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .select-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Logo Section */
+        .logo-section {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .animated-logo {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            border: 3px solid transparent;
+            border-top-color: #ff6b35;
+            border-radius: 50%;
+            animation: logoSpin 3s linear infinite;
+        }
+
+        .logo-ring:nth-child(2) {
+            width: 130px;
+            height: 130px;
+            border-top-color: #f7931e;
+            animation-delay: 0.2s;
+            animation-direction: reverse;
+        }
+
+        .logo-ring:nth-child(3) {
+            width: 110px;
+            height: 110px;
+            border-top-color: #ff4500;
+            animation-delay: 0.4s;
+        }
+
+        @keyframes logoSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .logo-center {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff4500 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: white;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.5);
+            animation: logoPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Quote fade animation */
+        .quote-fade-out {
+            animation: quoteFadeOut 0.5s ease-out forwards;
+        }
+
+        @keyframes quoteFadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.9); }
+        }
+
+        .quote-fade-in {
+            animation: quoteFadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes quoteFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+                /* Final Report Modal Specific Styles */
+        #finalReportModal .form-grid {
+            gap: 20px;
+        }
+        
+        #finalReportModal .form-group label {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        #finalReportModal select,
+        #finalReportModal input {
+            width: 100%;
+        }
+
+        /* Professional Footer Styles */
+.footer {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    padding: 0;
+    margin-top: 40px;
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+    padding: 50px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.footer-section h3 {
+    color: #ff6b35;
+    font-size: 1.3em;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+    position: relative;
+}
+
+.footer-section h3::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 50px;
+    height: 2px;
+    background: #ff6b35;
+}
+
+.footer-section p {
+    color: #b0b0b0;
+    line-height: 1.8;
+    margin-bottom: 10px;
+    font-size: 0.95em;
+}
+
+.footer-section a {
+    color: #b0b0b0;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-section a:hover {
+    color: #ff6b35;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.footer-logo-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8em;
+}
+
+.footer-logo-text {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #fff;
+}
+
+.address-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.address-icon {
+    color: #ff6b35;
+    font-size: 1.2em;
+    margin-top: 3px;
+}
+
+.contact-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s;
+}
+
+.contact-link:hover {
+    padding-left: 10px;
+    background: rgba(255,255,255,0.05);
+}
+
+.contact-link:last-child {
+    border-bottom: none;
+}
+
+/*.social-links {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.social-link {
+    width: 45px;
+    height: 45px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3em;
+    transition: all 0.3s;
+}
+
+.social-link:hover {
+    background: #ff6b35;
+    transform: translateY(-5px);
+}*/
+
+ .social-links {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.social-link {
+    
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    max-width: 35px;
+    flex-shrink: 0;
+    
+    
+    background: linear-gradient(145deg, rgba(0, 212, 255, 0.1), rgba(0, 212, 255, 0.05));
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #00d4ff;
+    text-decoration: none;
+    font-size: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Icon centering fix */
+.social-link i,
+.social-link svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: auto;
+    font-size: 20px;
+    margin: 0;
+    padding: 0;
+    transition: transform 0.4s ease, color 0.3s ease;
+}
+
+/* Glow effect behind */
+.social-link::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.4) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+/* Ripple effect */
+.social-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    background: rgba(0, 212, 255, 0.3);
+    border-radius: 50%;
+    transition: width 0.5s ease, height 0.5s ease;
+}
+
+/* Hover effects */
+.social-link:hover {
+    background: linear-gradient(145deg, #00d4ff, #00a8cc);
+    color: #000;
+    transform: translateY(-8px) scale(1.1);
+    box-shadow: 
+        0 15px 35px rgba(0, 212, 255, 0.4),
+        0 5px 15px rgba(0, 0, 0, 0.3),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.2);
+    border-color: transparent;
+}
+
+.social-link:hover::before {
+    opacity: 1;
+}
+
+.social-link:hover::after {
+    width: 150%;
+    height: 150%;
+}
+
+.social-link:hover i,
+.social-link:hover svg {
+    transform: translate(-50%, -50%) scale(1.2) rotate(360deg);
+
+}
+
+/* Individual icon colors on hover (optional) */
+.social-link.facebook:hover {
+    background: linear-gradient(145deg, #1877f2, #0d5ecf);
+    box-shadow: 0 15px 35px rgba(24, 119, 242, 0.4);
+}
+
+.social-link.twitter:hover {
+    background: linear-gradient(145deg, #1da1f2, #0d8bd9);
+    box-shadow: 0 15px 35px rgba(29, 161, 242, 0.4);
+}
+
+.social-link.instagram:hover {
+    background: linear-gradient(145deg, #e4405f, #c13584, #833ab4);
+    box-shadow: 0 15px 35px rgba(228, 64, 95, 0.4);
+}
+
+.social-link.linkedin:hover {
+    background: linear-gradient(145deg, #0077b5, #005885);
+    box-shadow: 0 15px 35px rgba(0, 119, 181, 0.4);
+}
+
+.social-link.github:hover {
+    background: linear-gradient(145deg, #333, #1a1a1a);
+    box-shadow: 0 15px 35px rgba(51, 51, 51, 0.4);
+}
+
+.social-link.youtube:hover {
+    background: linear-gradient(145deg, #ff0000, #cc0000);
+    box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
+}
+
+/* Active/Click effect */
+.social-link:active {
+    transform: translateY(-4px) scale(1.05);
+}
+
+.tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.tech-badge {
+    background: rgba(255,255,255,0.1);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    color: #b0b0b0;
+}
+
+.footer-bottom {
+    background: rgba(0,0,0,0.3);
+    padding: 20px 40px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.footer-bottom p {
+    color: #888;
+    font-size: 0.9em;
+    margin: 5px 0;
+}
+
+.footer-bottom a {
+    color: #ff6b35;
+}
+
+.map-container {
+    margin-top: 15px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 150px;
+    border: none;
+}
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎓 SWAMI VIVEKANANDA INSTITUTE OF MODERN SCIENCE</h1>
+            <p>Attendance Management System</p>
+            <div class="affiliation">Affiliated to MAKAUT</div>
+        </div>
+
+        <div class="nav-bar">
+            <div class="nav-item">
+                <label>Department:</label>
+                <select id="deptSelect">
+                    <option value="">Select Department</option>
+                    <option value="BCA">BCA</option>
+                </select>
+            </div>
+            <div class="nav-item">
+                <label>Year:</label>
+                <select id="yearSelect" disabled>
+                    <option value="">Select Year</option>
+                    <option value="1st">1st Year</option>
+                    <option value="2nd">2nd Year</option>
+                    <option value="3rd">3rd Year</option>
+                    <option value="4th">4th Year</option>
+                </select>
+            </div>
+            <div class="nav-item">
+                <label>Semester:</label>
+                <select id="semesterSelect" disabled>
+                    <option value="">Select Semester</option>
+                </select>
+            </div>
+            <button class="admin-btn" onclick="openAdminPanel()">👤 Admin Panel</button>
+            <button class="download-btn" onclick="openDownloadPanel()">📥 Download</button>
+        </div>
+
+        <div class="content" id="mainContent">
+            <!-- Initial animation will be loaded here -->
+        </div>
+
+        <footer class="footer">
+    <div class="footer-main">
+        <!-- About Section -->
+        <div class="footer-section">
+            <div class="footer-logo">
+                <div class="footer-logo-icon">🎓</div>
+                <div class="footer-logo-text">SVIMS</div>
+            </div>
+            <h3>About Us</h3>
+            <p>Swami Vivekananda Institute of Modern Science (SVIMS) is a premier educational institution affiliated to MAKAUT, dedicated to providing quality education in various disciplines.</p>
+            <p style="margin-top: 15px; color: #ff6b35; font-style: italic;">"Arise, awake and stop not till the goal is reached"</p>
+            <!--<div class="social-links">
+                <a href="https://www.facebook.com/profile.php?id=100057685350516&mibextid=ZbWKwL" class="social-link" target="_blank">📘</a>
+                <a href="https://www.instagram.com/svims.official?igsh=MWtjemVmcGJhMHR4YQ==" class="social-link" target="_blank">📸</a>
+                <a href="https://x.com/SVIMS_kolkata" class="social-link" target="_blank">🐦</a>
+                <a href="https://www.linkedin.com/company/svims/" class="social-link" target="_blank">💼</a>
+                <a href="https://youtube.com/@svimsofficial?si=BkyMl79kBBt6mLAg" class="social-link" target="_blank">🎬</a>
+            </div>-->
+            <div class="social-links">
+                    <a href="https://www.instagram.com/svims.official?igsh=MWtjemVmcGJhMHR4YQ==" class="social-link instagram" title="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://www.facebook.com/profile.php?id=100057685350516&mibextid=ZbWKwL" class="social-link facebook" title="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/company/svims/" class="social-link linkedin" title="LinkedIn">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                    <a href="https://x.com/SVIMS_kolkata" class="social-link twitter" title="Twitter">
+                        <i class="fab fa-x-twitter"></i>
+                    </a>
+                    <a href="https://youtube.com/@svimsofficial?si=BkyMl79kBBt6mLAg" class="social-link youtube" title="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="footer-section">
+            <h3>Contact Us</h3>
+            <div class="address-item">
+                <span class="address-icon">📍</span>
+                <div>
+                    <strong style="color: #fff;">Campus Address</strong><br>
+                    Karbala More, Sonarpur station road <br>
+                    South 24 Parganas<br>
+                    Kolkata - 700103<br>
+                    West Bengal, India
+                </div>
+            </div>
+            <a href="tel:+919876543210" class="contact-link">
+                <span class="address-icon">📞</span>
+                <span>+9190078 46840</span>
+            </a>
+            <a href="tel:03324831234" class="contact-link">
+                <span class="address-icon">☎️</span>
+                <span>033-2428-305 (Office)</span>
+            </a>
+            <a href="mailto:info@svist.org" class="contact-link">
+                <span class="address-icon">📧</span>
+                <span>info@svims.org</span>
+            </a>
+            <a href="https://svims.in" class="contact-link" target="_blank">
+                <span class="address-icon">🌐</span>
+                <span>svims.in</span>
+            </a>
+        </div>
+
+        <!-- Project Info Section -->
+        <div class="footer-section">
+            <h3>About This Project</h3>
+            <p><strong style="color: #fff;">Attendance Management System</strong></p>
+            <p>A comprehensive digital solution designed for efficient attendance tracking across all departments. Features include real-time attendance marking, detailed reporting, and administrative controls.</p>
+            <p style="margin-top: 15px;"><strong style="color: #ff6b35;">Key Features:</strong></p>
+            <p>✓ Multi-department support<br>
+               ✓ Section-wise management<br>
+               ✓ Teacher authentication<br>
+               ✓ Excel export reports<br>
+               ✓ Keyboard shortcuts<br>
+               ✓ Offline capable (IndexedDB)</p>
+            <div class="tech-stack">
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">JavaScript</span>
+                <span class="tech-badge">IndexedDB</span>
+                <span class="tech-badge">XLSX.js</span>
+            </div>
+        </div>
+
+        <!-- Quick Links & Map -->
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <a href="#" class="contact-link" onclick="openAdminPanel(); return false;">
+                <span class="address-icon">👤</span>
+                <span>Admin Panel</span>
+            </a>
+            <a href="#" class="contact-link" onclick="openDownloadPanel(); return false;">
+                <span class="address-icon">📥</span>
+                <span>Download Reports</span>
+            </a>
+            <a href="https://makautwb.ac.in" class="contact-link" target="_blank">
+                <span class="address-icon">🏛️</span>
+                <span>MAKAUT Official</span>
+            </a>
+            <a href="https://svims.in" class="contact-link" target="_blank">
+                <span class="address-icon">🏛️</span>
+                <span>SVIMS Official</span>
+            </a>
+            <div class="map-container">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3687.543464581899!2d88.40019337433289!3d22.446202837592903!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a027323746424a5%3A0xa830988dd0019b81!2sSwami%20Vivekananda%20Institute%20of%20Modern%20Science!5e0!3m2!1sen!2sin!4v1770560442984!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2024-2025 Swami Vivekananda Institute of Modern Science. All Rights Reserved.</p>
+        <p>Developed with ❤️ for SVIMS | Affiliated to <a href="https://makautwb.ac.in" target="_blank">MAKAUT, West Bengal</a></p>
+        <p style="font-size: 0.8em; margin-top: 10px;">Version 1.0.0 | Last Updated: February 2025</p>
+    </div>
+</footer>
+    </div>
+
+    <div class="modal" id="adminModal">
+        <div class="modal-content" style="max-width: 1000px; width: 95%;">
+            <div id="adminLoginContent">
+                <div class="admin-header">
+                    <h2>🔐 Admin Panel Login</h2>
+                </div>
+                <div style="max-width: 400px; margin: 0 auto; text-align: center;">
+                    <div class="form-group">
+                        <label>Enter Admin Password:</label>
+                        <input type="password" id="adminPassword" placeholder="Enter password" style="width: 100%;">
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button onclick="verifyAdmin()">Login</button>
+                        <button onclick="closeAdminPanel()" style="margin-left: 10px; background: #6c757d;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="adminPanelContent" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="downloadModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px; color: #667eea;">📥 Download Attendance Records</h2>
+            <div id="downloadContent"></div>
+            <button onclick="closeDownloadPanel()" style="margin-top: 20px; background: #6c757d;">Close</button>
+        </div>
+    </div>
+    <div class="modal" id="finalReportModal">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="admin-header">
+            <h2>📋 Final Report (Subject & Teacher Specific)</h2>
+        </div>
+        <div id="finalReportContent">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Department:</label>
+                    <select id="frDept" onchange="updateFRYearOptions()">
+                        <option value="">Select Department</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Year:</label>
+                    <select id="frYear" onchange="updateFRSemesterOptions()" disabled>
+                        <option value="">Select Year</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Semester:</label>
+                    <select id="frSemester" onchange="updateFRSectionOptions()" disabled>
+                        <option value="">Select Semester</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Section:</label>
+                    <select id="frSection" onchange="updateFRSubjectOptions()" disabled>
+                        <option value="">Select Section</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject:</label>
+                    <select id="frSubject" onchange="updateFRTeacherOptions()" disabled>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Teacher:</label>
+                    <select id="frTeacher" disabled>
+                        <option value="">Select Teacher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>From Date:</label>
+                    <input type="date" id="frFromDate">
+                </div>
+                <div class="form-group">
+                    <label>To Date:</label>
+                    <input type="date" id="frToDate">
+                </div>
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button onclick="generateFinalReport()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📥 Generate Report</button>
+                <button onclick="closeFinalReportModal()" style="margin-left: 10px; background: #6c757d;">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+   <script>
+                // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        let db;
+        let currentDept = '';
+        let currentYear = '';
+        let currentSemester = '';
+        let currentSection = '';
+        let currentSubject = '';
+        let currentTeacher = '';
+        let currentAttendanceDate = new Date().toISOString().split('T')[0];
+        let attendanceData = {};
+        let currentStudents = [];
+        let focusedStudentIndex = 0;
+        let isAttendanceMode = false;
+        let animationStopped = false;
+
+        const yearSemesterMap = {
+            '1st': ['1', '2'],
+            '2nd': ['3', '4'],
+            '3rd': ['5', '6'],
+            '4th': ['7', '8']
+        };
+
+        const quotes = [
+            { text: "Arise, awake and stop not till the goal is reached.", author: "Swami Vivekananda", color: "#ff6b35", nextColor: "#ff4500" },
+            { text: "Education is the manifestation of the perfection already in man.", author: "Swami Vivekananda", color: "#ff4500", nextColor: "#2ecc71" },
+            { text: "Live as if you were to die tomorrow. Learn as if you were to live forever.", author: "Mahatma Gandhi", color: "#2ecc71", nextColor: "#3498db" },
+            { text: "An investment in knowledge pays the best interest.", author: "Benjamin Franklin", color: "#3498db", nextColor: "#9b59b6" },
+            { text: "The roots of education are bitter, but the fruit is sweet.", author: "Aristotle", color: "#9b59b6", nextColor: "#e74c3c" },
+            { text: "Education is not preparation for life; education is life itself.", author: "John Dewey", color: "#e74c3c", nextColor: "#ff6b35" }
+        ];
+
+        // =====================================================
+        // EMBEDDED CSV DATA - এখানে আপনার সব student data রাখুন
+        // নতুন student add করতে হলে এখানে নতুন line add করুন
+        // Format: Department,Year,Semester,Section,Roll,Name
+        // =====================================================
+        const EMBEDDED_STUDENTS_CSV = `Department,Year,Semester,Section,Roll Number,Name
+BCA,2nd,4,A,BCA24A001,Rahul Kumar
+BCA,2nd,4,A,BCA24A002,Priya Singh
+BCA,2nd,4,A,BCA24A003,Amit Sharma
+BCA,2nd,4,A,BCA24A004,Sneha Patel
+BCA,2nd,4,A,BCA24A005,Vikram Reddy
+BCA,2nd,4,A,BCA24A006,Anjali Gupta
+BCA,2nd,4,A,BCA24A007,Rohan Mehta
+BCA,2nd,4,A,BCA24A008,Pooja Joshi
+BCA,2nd,4,A,BCA24A009,Arjun Das
+BCA,2nd,4,A,BCA24A010,Neha Verma
+BCA,2nd,4,B,BCA24B001,Suman Ghosh
+BCA,2nd,4,B,BCA24B002,Raj Malhotra
+BCA,2nd,4,B,BCA24B003,Ananya Sen
+BCA,2nd,4,B,BCA24B004,Vivek Chauhan
+BCA,2nd,4,B,BCA24B005,Meera Jain`;
+
+        // =====================================================
+        // EMBEDDED SUBJECTS DATA
+        // নতুন subject add করতে হলে এখানে add করুন
+        // =====================================================
+        const EMBEDDED_SUBJECTS = [
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'BCAC401', name: 'DBMS', teachers: [
+                { name: 'A.N', password: 'AN', emergencyPassword: 'bca_2024-28' },
+                { name: 'S.L.G', password: 'SLG', emergencyPassword: 'bca_2024-28' }
+            ]},
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'BCAC402', name: 'OS', teachers: [
+                { name: 'A.G', password: 'AG', emergencyPassword: 'bca_2024-28' },
+                { name: 'SRC', password: 'SRC', emergencyPassword: 'bca_2024-28' }
+            ]},
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'BCAC403', name: 'SOFTWARE ENGINEERING', teachers: [
+                { name: 'SDM', password: 'SDM', emergencyPassword: 'bca_2024-28' },
+                { name: 'SSM', password: 'SSM', emergencyPassword: 'bca_2024-28' }
+            ]},
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'MIM401A', name: 'Human Resource Management', teachers: [
+                { name: 'ARB', password: 'ARB', emergencyPassword: 'bca_2024-28' },
+                { name: 'BS', password: 'BS', emergencyPassword: 'bca_2024-28' }
+            ]},
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'MIM402B', name: 'E-commerce', teachers: [
+                { name: 'CS', password: 'CS', emergencyPassword: 'bca_2024-28' },
+                { name: 'SJB', password: 'SJB', emergencyPassword: 'bca_2024-28' }
+            ]},
+            { dept: 'BCA', year: '2nd', semester: '4', code: 'AECC401A', name: 'Society Culture and Human Behaviour', teachers: [
+                { name: 'SRM', password: 'SRM', emergencyPassword: 'bca_2024-28' },
+                { name: 'MP', password: 'MP', emergencyPassword: 'bca_2024-28' }
+            ]}
+        ];
+
+        // =====================================================
+        // EMBEDDED SECTIONS DATA
+        // =====================================================
+        const EMBEDDED_SECTIONS = [
+            { dept: 'BCA', year: '2nd', semester: '4', sections: ['A', 'B'] }
+        ];
+
+        // =====================================================
+        // EMBEDDED DEPARTMENTS DATA
+        // =====================================================
+        const EMBEDDED_DEPARTMENTS = [
+            { code: 'BCA', name: 'Bachelor of Computer Applications', fullName: 'Bachelor of Computer Applications' }
+        ];
+
+        // =====================================================
+        // Parse CSV string to student objects
+        // =====================================================
+        function parseCSVToStudents(csvString) {
+            const lines = csvString.trim().split('\n');
+            if (lines.length <= 1) return [];
+            
+            const students = [];
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split(',').map(p => p.trim());
+                if (parts.length >= 6) {
+                    students.push({
+                        dept: parts[0],
+                        year: parts[1],
+                        semester: parts[2],
+                        section: parts[3],
+                        roll: parts[4],
+                        name: parts[5]
+                    });
+                }
+            }
+            return students;
+        }
+
+        // =====================================================
+        // LOCAL FILE UPLOAD - Admin can load CSV from same folder
+        // =====================================================
+        async function loadLocalCSVFile(filename) {
+            try {
+                const response = await fetch(filename);
+                if (!response.ok) throw new Error('File not found');
+                const text = await response.text();
+                return parseCSVToStudents(text);
+            } catch (error) {
+                console.log(`Could not load ${filename}: ${error.message}`);
+                return null;
+            }
+        }
+
+        // =====================================================
+        // IndexedDB Setup
+        // =====================================================
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('AttendanceDB', 4);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    db = event.target.result;
+                    
+                    const stores = ['subjects', 'students', 'attendance', 'lastAccess', 'settings', 'sections', 'departments'];
+                    stores.forEach(store => {
+                        if (!db.objectStoreNames.contains(store)) {
+                            if (store === 'departments') {
+                                db.createObjectStore(store, { keyPath: 'code' });
+                            } else if (store === 'lastAccess' || store === 'settings') {
+                                db.createObjectStore(store, { keyPath: 'key' });
+                            } else {
+                                db.createObjectStore(store, { keyPath: 'id', autoIncrement: true });
+                            }
+                        }
+                    });
+                };
+            });
+        }
+
+        function saveToStore(storeName, data) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.add(data);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function updateInStore(storeName, data) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.put(data);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function getAllFromStore(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function deleteFromStore(storeName, id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function clearStore(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.clear();
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // =====================================================
+        // SMART INITIALIZE - Embedded data always restores
+        // =====================================================
+        async function initializeDefaultData() {
+            // ---- DEPARTMENTS ----
+            const depts = await getAllFromStore('departments');
+            if (depts.length === 0) {
+                for (const dept of EMBEDDED_DEPARTMENTS) {
+                    await updateInStore('departments', dept);
+                }
+                console.log('✅ Departments restored from embedded data');
+            }
+
+            // ---- SECTIONS ----
+            const sections = await getAllFromStore('sections');
+            if (sections.length === 0) {
+                for (const sec of EMBEDDED_SECTIONS) {
+                    await saveToStore('sections', sec);
+                }
+                console.log('✅ Sections restored from embedded data');
+            }
+
+            // ---- SUBJECTS ----
+            const subjects = await getAllFromStore('subjects');
+            if (subjects.length === 0) {
+                for (const subject of EMBEDDED_SUBJECTS) {
+                    await saveToStore('subjects', subject);
+                }
+                console.log('✅ Subjects restored from embedded data');
+            }
+
+            // ---- STUDENTS ----
+            const students = await getAllFromStore('students');
+            if (students.length === 0) {
+                // First try to load from local CSV file in same folder
+                let loadedFromFile = false;
+                
+                // Try multiple CSV file names
+                const csvFiles = ['students_data.csv', 'students.csv', 'data.csv'];
+                for (const filename of csvFiles) {
+                    const fileStudents = await loadLocalCSVFile(filename);
+                    if (fileStudents && fileStudents.length > 0) {
+                        for (const student of fileStudents) {
+                            await saveToStore('students', student);
+                        }
+                        console.log(`✅ ${fileStudents.length} students loaded from ${filename}`);
+                        loadedFromFile = true;
+                        break;
+                    }
+                }
+
+                // If no file found, use embedded CSV data
+                if (!loadedFromFile) {
+                    const embeddedStudents = parseCSVToStudents(EMBEDDED_STUDENTS_CSV);
+                    for (const student of embeddedStudents) {
+                        await saveToStore('students', student);
+                    }
+                    console.log(`✅ ${embeddedStudents.length} students restored from embedded data`);
+                }
+            }
+        }
+
+        // =====================================================
+        // ADMIN: Load CSV from same folder by filename
+        // =====================================================
+        async function adminLoadLocalFile() {
+            const filename = document.getElementById('localFileName').value.trim();
+            if (!filename) {
+                showMessage('Please enter file name', 'error');
+                return;
+            }
+
+            const year = document.getElementById('adminYear').value;
+            const semester = document.getElementById('adminSemester').value;
+
+            if (!year || !semester) {
+                showMessage('Please select year and semester first', 'error');
+                return;
+            }
+
+            try {
+                // Try to fetch from same folder
+                const response = await fetch(filename);
+                if (!response.ok) throw new Error('File not found');
+                
+                const text = await response.text();
+                
+                // Check if it's CSV
+                if (filename.endsWith('.csv')) {
+                    const newStudents = parseCSVToStudents(text);
+                    if (newStudents.length === 0) {
+                        showMessage('No valid data found in file', 'error');
+                        return;
+                    }
+
+                    const existingStudents = await getAllFromStore('students');
+                    let addedCount = 0;
+
+                    for (const student of newStudents) {
+                        const duplicate = existingStudents.find(s => s.roll === student.roll);
+                        if (!duplicate) {
+                            await saveToStore('students', student);
+                            addedCount++;
+                        }
+                    }
+
+                    showMessage(`✅ ${addedCount} students added from ${filename}`, 'success');
+                    await loadAdminData();
+                } else {
+                    showMessage('Please use .csv file', 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Could not load "${filename}". Make sure the file is in the same folder as this HTML file.`, 'error');
+            }
+        }
+
+        // =====================================================
+        // ADMIN: Bulk import from Excel with section mapping
+        // =====================================================
+        async function adminImportExcelWithMapping(file, year, semester) {
+            try {
+                const data = await readExcelFile(file);
+                if (data.length === 0) {
+                    showMessage('No data found in file', 'error');
+                    return;
+                }
+
+                const headers = Object.keys(data[0]);
+                let rollCol = headers.find(h => h.toLowerCase().includes('roll') || h.toLowerCase().includes('id') || h.toLowerCase().includes('number'));
+                let nameCol = headers.find(h => h.toLowerCase().includes('name') || h.toLowerCase().includes('student'));
+                let sectionCol = headers.find(h => h.toLowerCase().includes('section') || h.toLowerCase().includes('sec'));
+                let deptCol = headers.find(h => h.toLowerCase().includes('dept') || h.toLowerCase().includes('department'));
+
+                if (!rollCol || !nameCol) {
+                    showMessage('File must have "Roll Number" and "Name" columns', 'error');
+                    return;
+                }
+
+                const existingStudents = await getAllFromStore('students');
+                let addedCount = 0;
+
+                for (const row of data) {
+                    const roll = row[rollCol]?.toString().trim();
+                    const name = row[nameCol]?.toString().trim();
+                    const section = sectionCol ? row[sectionCol]?.toString().trim() : 'A';
+                    const dept = deptCol ? row[deptCol]?.toString().trim() : adminDept;
+
+                    if (roll && name) {
+                        const duplicate = existingStudents.find(s => s.roll === roll);
+                        if (!duplicate) {
+                            await saveToStore('students', {
+                                dept: dept,
+                                year: year,
+                                semester: semester,
+                                section: section || 'A',
+                                roll: roll,
+                                name: name
+                            });
+                            addedCount++;
+                        }
+                    }
+                }
+
+                showMessage(`✅ ${addedCount} students imported!`, 'success');
+                await loadAdminData();
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Show message
+        function showMessage(text, type = 'success') {
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            msg.textContent = text;
+            document.body.appendChild(msg);
+            setTimeout(() => {
+                msg.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => msg.remove(), 300);
+            }, 3000);
+        }
+
+        // =====================================================
+        // All animation functions (same as before)
+        // =====================================================
+        async function showIntroAnimation() {
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <div class="intro-animation">
+                    <div class="loading-screen" id="loadingScreen">
+                        <div class="loading-spinner"></div>
+                        <p style="margin-top: 20px; color: #666;">Loading...</p>
+                    </div>
+                    <div class="quote-container" id="quoteContainer" style="display: none;"></div>
+                </div>
+            `;
+
+            await sleep(2500);
+            if (animationStopped) return;
+
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('quoteContainer').style.display = 'flex';
+
+            const shuffledQuotes = [...quotes].sort(() => Math.random() - 0.5);
+            
+            for (let i = 0; i < shuffledQuotes.length; i++) {
+                if (animationStopped) return;
+                const nextQuote = shuffledQuotes[(i + 1) % shuffledQuotes.length];
+                await showQuoteWithTransition(shuffledQuotes[i], nextQuote.color);
+                if (animationStopped) return;
+                await sleep(300);
+            }
+
+            if (!animationStopped) showCollegeIntroWithContact();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function showQuoteWithTransition(quote, nextColor) {
+            const container = document.getElementById('quoteContainer');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="quote-box quote-fade-in" id="quoteBox" style="background: linear-gradient(135deg, ${quote.color}15 0%, ${quote.color}25 100%); border: 3px solid ${quote.color};">
+                    <div class="quote-text" id="quoteText" style="color: ${quote.color};">
+                        <span id="typingText"></span><span class="typing-cursor" id="cursor" style="background: ${quote.color};"></span>
+                    </div>
+                    <div class="quote-author" id="quoteAuthor" style="color: ${quote.color};">— ${quote.author}</div>
+                </div>
+            `;
+
+            await typeText(quote.text, 'typingText', quote.color);
+            if (animationStopped) return;
+            await sleep(1500);
+            if (animationStopped) return;
+
+            const quoteText = document.getElementById('quoteText');
+            const quoteAuthor = document.getElementById('quoteAuthor');
+            const quoteBox = document.getElementById('quoteBox');
+            const cursor = document.getElementById('cursor');
+
+            if (quoteText && quoteAuthor && quoteBox && cursor) {
+                quoteText.style.transition = 'color 1s ease';
+                quoteAuthor.style.transition = 'color 1s ease';
+                quoteBox.style.transition = 'all 1s ease';
+                cursor.style.transition = 'background 1s ease';
+
+                quoteText.style.color = nextColor;
+                quoteAuthor.style.color = nextColor;
+                cursor.style.background = nextColor;
+                quoteBox.style.background = `linear-gradient(135deg, ${nextColor}15 0%, ${nextColor}25 100%)`;
+                quoteBox.style.borderColor = nextColor;
+            }
+
+            await typeOutText(quote.text, 'typingText');
+        }
+
+        async function typeText(text, elementId, color) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            for (let i = 0; i <= text.length; i++) {
+                if (animationStopped) return;
+                element.textContent = text.substring(0, i);
+                await sleep(35);
+            }
+        }
+
+        async function typeOutText(text, elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            for (let i = text.length; i >= 0; i--) {
+                if (animationStopped) return;
+                element.textContent = text.substring(0, i);
+                await sleep(25);
+            }
+        }
+
+        function showCollegeIntroWithContact() {
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <div class="intro-animation">
+                    <div class="college-intro">
+                        <div class="om-symbol">🙏</div>
+                        <div class="college-name">SVIMS</div>
+                        <div class="decorative-line"></div>
+                        <div class="college-fullname">Swami Vivekananda Institute of Modern Science</div>
+                        <div class="decorative-line"></div>
+                        <div class="select-prompt">📚 Please select Department, Year and Semester from above to continue</div>
+                    </div>
+                    ${getContactSection()}
+                </div>
+            `;
+        }
+
+        function getContactSection() {
+            return `
+                <div class="contact-section">
+                    <div class="floating-icons">
+                        ${['📧', '📱', '📘', '📸', '🐦', '💼'].map((icon, i) => `
+                            <span class="floating-icon" style="left: ${10 + i * 15}%; animation-delay: ${i * 3}s;">${icon}</span>
+                        `).join('')}
+                    </div>
+                    <div class="contact-title">📞 Connect With Us</div>
+                    <div class="contact-grid">
+                        <a href="mailto:info@svist.org" class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <span class="contact-text">
+                                <span class="contact-label">Email</span>
+                                <span class="contact-value">info@svims.edu.in</span>
+                            </span>
+                        </a>
+                        <a href="tel:+919876543210" class="contact-item">
+                            <span class="contact-icon">📱</span>
+                            <span class="contact-text">
+                                <span class="contact-label">Phone</span>
+                                <span class="contact-value">+91 98765 43210</span>
+                            </span>
+                        </a>
+                        <a href="https://www.facebook.com/profile.php?id=100057685350516&mibextid=ZbWKwL" target="_blank" class="contact-item">
+                            <span class="contact-icon">📘</span>
+                            <span class="contact-text">
+                                <span class="contact-label">Facebook</span>
+                                <span class="contact-value">@svims.official</span>
+                            </span>
+                        </a>
+                        <a href="https://www.instagram.com/svims.official?igsh=MWtjemVmcGJhMHR4YQ==" target="_blank" class="contact-item">
+                            <span class="contact-icon">📸</span>
+                            <span class="contact-text">
+                                <span class="contact-label">Instagram</span>
+                                <span class="contact-value">@svims_official</span>
+                            </span>
+                        </a>
+                        <a href="https://x.com/SVIMS_kolkata" target="_blank" class="contact-item">
+                            <span class="contact-icon">🐦</span>
+                            <span class="contact-text">
+                                <span class="contact-label">Twitter</span>
+                                <span class="contact-value">@svims_edu</span>
+                            </span>
+                        </a>
+                        <a href="https://www.linkedin.com/company/svims/" target="_blank" class="contact-item">
+                            <span class="contact-icon">💼</span>
+                            <span class="contact-text">
+                                <span class="contact-label">LinkedIn</span>
+                                <span class="contact-value">SVIMS Official</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showLogoSection() {
+            return `
+                <div class="logo-section">
+                    <div class="animated-logo">
+                        <div class="logo-ring"></div>
+                        <div class="logo-ring"></div>
+                        <div class="logo-ring"></div>
+                        <div class="logo-center">🙏</div>
+                    </div>
+                    <div style="margin-top: 100px;">
+                        <div class="college-name">SVIMS</div>
+                        <div class="decorative-line"></div>
+                        <div class="college-fullname">Swami Vivekananda Institute of Modern Science</div>
+                    </div>
+                </div>
+                ${getContactSection()}
+            `;
+        }
+
+        // =====================================================
+        // Navigation & Selection (same logic)
+        // =====================================================
+        function updateSemesterOptions() {
+            const semesterSelect = document.getElementById('semesterSelect');
+            const year = document.getElementById('yearSelect').value;
+
+            if (!year) {
+                semesterSelect.disabled = true;
+                semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+                return;
+            }
+
+            semesterSelect.disabled = false;
+            const semesters = yearSemesterMap[year] || [];
+            const semesterNames = {
+                '1': '1st Semester', '2': '2nd Semester', '3': '3rd Semester', '4': '4th Semester',
+                '5': '5th Semester', '6': '6th Semester', '7': '7th Semester', '8': '8th Semester'
+            };
+
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>' +
+                semesters.map(s => `<option value="${s}">${semesterNames[s]}</option>`).join('');
+        }
+
+        document.getElementById('deptSelect').addEventListener('change', (e) => {
+            currentDept = e.target.value;
+            currentYear = '';
+            currentSemester = '';
+            document.getElementById('yearSelect').value = '';
+            document.getElementById('semesterSelect').value = '';
+            
+            if (currentDept) {
+                document.getElementById('yearSelect').disabled = false;
+                animationStopped = true;
+                showCollegeIntroWithContact();
+            } else {
+                document.getElementById('yearSelect').disabled = true;
+                document.getElementById('semesterSelect').disabled = true;
+                animationStopped = false;
+                showIntroAnimation();
+            }
+        });
+
+        document.getElementById('yearSelect').addEventListener('change', async (e) => {
+            currentYear = e.target.value;
+            currentSemester = '';
+            document.getElementById('semesterSelect').value = '';
+            updateSemesterOptions();
+            if (!currentYear) showCollegeIntroWithContact();
+        });
+
+        document.getElementById('semesterSelect').addEventListener('change', async (e) => {
+            currentSemester = e.target.value;
+            if (currentDept && currentYear && currentSemester) {
+                animationStopped = true;
+                await loadSectionSelection();
+            } else if (!currentDept && !currentYear && !currentSemester) {
+                animationStopped = false;
+                showIntroAnimation();
+            }
+        });
+
+        async function loadSectionSelection() {
+            isAttendanceMode = false;
+            currentSection = '';
+
+            const sectionsData = await getAllFromStore('sections');
+            const sectionConfig = sectionsData.find(s => s.dept === currentDept && s.year === currentYear && s.semester === currentSemester);
+            const availableSections = sectionConfig ? sectionConfig.sections : ['A'];
+
+            if (availableSections.length === 0) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="password-section">
+                        <div class="password-box">
+                            <h2>📚 No Sections Found</h2>
+                            <p>No sections configured for ${currentDept} - ${currentYear} Year - Semester ${currentSemester}</p>
+                            <p style="margin-top: 20px;">Please configure sections in the Admin Panel</p>
+                        </div>
+                    </div>
+                    ${showLogoSection()}
+                `;
+                return;
+            }
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="subject-teacher-select">
+                    <h2 style="margin-bottom: 20px; color: #667eea;">📂 Select Section</h2>
+                    <p style="margin-bottom: 20px; color: #666;">${currentDept} - ${currentYear} Year - Semester ${currentSemester}</p>
+                    <div class="section-tabs">
+                        ${availableSections.map(sec => `
+                            <div class="section-tab" onclick="selectSection('${sec}')" id="section-tab-${sec}">
+                                Section ${sec}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ${showLogoSection()}
+            `;
+        }
+
+        async function selectSection(section) {
+            currentSection = section;
+            document.querySelectorAll('.section-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`section-tab-${section}`).classList.add('active');
+            await loadSubjectSelection();
+        }
+
+        async function loadSubjectSelection() {
+            isAttendanceMode = false;
+            const subjects = await getAllFromStore('subjects');
+            const filtered = subjects.filter(s => s.dept === currentDept && s.year === currentYear && s.semester === currentSemester);
+
+            if (filtered.length === 0) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="password-section">
+                        <div class="password-box">
+                            <h2>📚 No Data Found</h2>
+                            <p>No subjects configured for ${currentDept} - ${currentYear} Year - Semester ${currentSemester}</p>
+                            <p style="margin-top: 20px;">Please configure subjects in the Admin Panel</p>
+                        </div>
+                    </div>
+                    ${showLogoSection()}
+                `;
+                return;
+            }
+
+            const sectionsData = await getAllFromStore('sections');
+            const sectionConfig = sectionsData.find(s => s.dept === currentDept && s.year === currentYear && s.semester === currentSemester);
+            const availableSections = sectionConfig ? sectionConfig.sections : ['A'];
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="subject-teacher-select">
+                    <h2 style="margin-bottom: 20px; color: #667eea;">📚 Select Subject and Teacher</h2>
+                    <p style="margin-bottom: 15px; color: #666;">${currentDept} - ${currentYear} Year - Semester ${currentSemester}</p>
+                    
+                    <div class="section-tabs">
+                        ${availableSections.map(sec => `
+                            <div class="section-tab ${sec === currentSection ? 'active' : ''}" onclick="selectSection('${sec}')" id="section-tab-${sec}">
+                                Section ${sec}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div style="background: #e9ecef; padding: 15px; border-radius: 10px; margin: 15px 0; text-align: center;">
+                        <span class="section-badge">📌 Currently Selected: Section ${currentSection}</span>
+                    </div>
+
+                    <div class="select-group">
+                        <div class="form-group">
+                            <label>Subject:</label>
+                            <select id="subjectSelect" onchange="loadTeacherSelect()">
+                                <option value="">Select Subject</option>
+                                ${filtered.map(s => `<option value="${s.id}">${s.code} - ${s.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Teacher:</label>
+                            <select id="teacherSelect" disabled>
+                                <option value="">Select Teacher</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="proceedToAttendance()" style="margin-top: 20px;">Proceed to Attendance</button>
+                    <button onclick="loadSectionSelection()" style="margin-top: 20px; margin-left: 10px; background: #6c757d;">Back to Sections</button>
+                </div>
+                ${showLogoSection()}
+            `;
+        }
+
+        async function loadTeacherSelect() {
+            const subjectId = parseInt(document.getElementById('subjectSelect').value);
+            if (!subjectId) {
+                document.getElementById('teacherSelect').disabled = true;
+                document.getElementById('teacherSelect').innerHTML = '<option value="">Select Teacher</option>';
+                return;
+            }
+
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+            
+            document.getElementById('teacherSelect').disabled = false;
+            document.getElementById('teacherSelect').innerHTML = `
+                <option value="">Select Teacher</option>
+                ${subject.teachers.map((t, i) => `<option value="${i}">${t.name}</option>`).join('')}
+            `;
+        }
+
+        async function proceedToAttendance() {
+            const subjectId = parseInt(document.getElementById('subjectSelect').value);
+            const teacherIndex = document.getElementById('teacherSelect').value;
+
+            if (!subjectId || teacherIndex === '') {
+                showMessage('Please select both subject and teacher', 'error');
+                return;
+            }
+
+            if (!currentSection) {
+                showMessage('Please select a section first', 'error');
+                return;
+            }
+
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+            currentSubject = subject;
+            currentTeacher = subject.teachers[teacherIndex];
+
+            const accessKey = `${currentDept}_${currentYear}_${currentSemester}_${currentSection}_${subject.code}_${currentTeacher.name}`;
+            const lastAccessData = await getAllFromStore('lastAccess');
+            const lastAccess = lastAccessData.find(la => la.key === accessKey);
+
+            if (lastAccess) {
+                const now = Date.now();
+                const timeDiff = now - lastAccess.timestamp;
+                const hoursLeft = 10 - (timeDiff / (1000 * 60 * 60));
+
+                if (hoursLeft > 0) {
+                    showPasswordPrompt(true, hoursLeft);
+                    return;
+                }
+            }
+
+            showPasswordPrompt(false, 0);
+        }
+
+        function showPasswordPrompt(isLocked, hoursLeft) {
+            isAttendanceMode = false;
+            const lockMessage = isLocked ? `
+                <div class="timer-info">
+                    ⏰ Attendance register for Section ${currentSection} is locked. Time remaining: <span id="timerDisplay">${formatTime(hoursLeft)}</span>
+                    <br><br>Use emergency password to access
+                </div>
+            ` : '';
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="password-section">
+                    <div class="password-box">
+                        <h2>🔒 Enter Password</h2>
+                        <p>${currentSubject.code} - ${currentSubject.name}</p>
+                        <p>Teacher: ${currentTeacher.name}</p>
+                        <p style="margin-top: 10px;"><span class="section-badge">Section ${currentSection}</span></p>
+                        ${lockMessage}
+                        <input type="password" id="teacherPassword" placeholder="Enter password">
+                        <br>
+                        <button onclick="verifyPassword()">Submit</button>
+                        <button onclick="loadSubjectSelection()" style="margin-left: 10px; background: #6c757d;">Back</button>
+                    </div>
+                </div>
+            `;
+
+            if (isLocked) startTimer(hoursLeft);
+        }
+
+        function formatTime(hours) {
+            const totalSeconds = Math.floor(hours * 3600);
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function startTimer(hoursLeft) {
+            const timerDisplay = document.getElementById('timerDisplay');
+            if (!timerDisplay) return;
+
+            const endTime = Date.now() + (hoursLeft * 3600 * 1000);
+
+            const interval = setInterval(() => {
+                const now = Date.now();
+                const remaining = (endTime - now) / 1000;
+
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    showMessage('Attendance register is now unlocked!', 'success');
+                    setTimeout(() => loadSubjectSelection(), 2000);
+                    return;
+                }
+
+                const h = Math.floor(remaining / 3600);
+                const m = Math.floor((remaining % 3600) / 60);
+                const s = Math.floor(remaining % 60);
+                timerDisplay.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        async function verifyPassword() {
+            const password = document.getElementById('teacherPassword').value;
+            
+            if (password === currentTeacher.password || password === currentTeacher.emergencyPassword) {
+                showMessage('Access granted!', 'success');
+                await loadAttendanceInterface();
+            } else {
+                showMessage('Password not matched', 'error');
+            }
+        }
+
+        // =====================================================
+        // Attendance Interface
+        // =====================================================
+        async function loadAttendanceInterface() {
+            const students = await getAllFromStore('students');
+            currentStudents = students.filter(s => 
+                s.dept === currentDept &&
+                s.year === currentYear && 
+                s.semester === currentSemester && 
+                s.section === currentSection
+            );
+
+            if (currentStudents.length === 0) {
+                showMessage('No students found for this section', 'error');
+                return;
+            }
+
+            currentStudents.sort((a, b) => a.roll.localeCompare(b.roll));
+
+            const attendanceRecords = await getAllFromStore('attendance');
+            const todayKey = `${currentDept}_${currentYear}_${currentSemester}_${currentSection}_${currentSubject.code}_${currentTeacher.name}_${currentAttendanceDate}`;
+            const todayAttendance = attendanceRecords.find(a => a.key === todayKey);
+
+            attendanceData = {};
+            if (todayAttendance) attendanceData = { ...todayAttendance.data };
+
+            focusedStudentIndex = 0;
+            for (let i = 0; i < currentStudents.length; i++) {
+                if (!attendanceData[currentStudents[i].roll]) {
+                    focusedStudentIndex = i;
+                    break;
+                }
+            }
+
+            isAttendanceMode = true;
+            renderAttendanceUI();
+        }
+
+        function renderAttendanceUI() {
+            const maxDate = new Date().toISOString().split('T')[0];
+
+            let presentCount = 0, absentCount = 0, pendingCount = 0;
+            for (const student of currentStudents) {
+                const status = attendanceData[student.roll];
+                if (status === 'present') presentCount++;
+                else if (status === 'absent') absentCount++;
+                else pendingCount++;
+            }
+
+            document.getElementById('mainContent').innerHTML = `
+                <div>
+                    <div class="subject-header">
+                        <h2>${currentSubject.code} - ${currentSubject.name}</h2>
+                        <p>Teacher: ${currentTeacher.name} | <span class="section-badge">Section ${currentSection}</span></p>
+                    </div>
+
+                    <div class="date-selector">
+                        <label style="font-weight: 600;">📅 Select Date:</label>
+                        <input type="date" id="attendanceDate" value="${currentAttendanceDate}" max="${maxDate}" onchange="changeAttendanceDate()">
+                    </div>
+
+                    <div class="keyboard-hint">
+                        ⌨️ Keyboard Shortcuts: Press <kbd>P</kbd> for Present | Press <kbd>A</kbd> for Absent | <kbd>↑</kbd><kbd>↓</kbd> to Navigate
+                    </div>
+
+                    <div class="stats-bar">
+                        <div class="stat-item present-stat">
+                            <span style="color: #38ef7d; font-size: 1.5em;">✓</span>
+                            <span><strong id="presentCount">${presentCount}</strong> Present</span>
+                        </div>
+                        <div class="stat-item absent-stat">
+                            <span style="color: #ff6a00; font-size: 1.5em;">✗</span>
+                            <span><strong id="absentCount">${absentCount}</strong> Absent</span>
+                        </div>
+                        <div class="stat-item pending-stat">
+                            <span style="color: #667eea; font-size: 1.5em;">○</span>
+                            <span><strong id="pendingCount">${pendingCount}</strong> Pending</span>
+                        </div>
+                    </div>
+
+                    <div class="attendance-grid" id="attendanceGrid">
+                        ${currentStudents.map((student, index) => {
+                            const status = attendanceData[student.roll] || '';
+                            const isFocused = index === focusedStudentIndex;
+                            const statusClass = status === 'present' ? 'marked-present' : status === 'absent' ? 'marked-absent' : '';
+                            const focusClass = isFocused ? 'focused' : '';
+                            const statusDot = status === 'present' 
+                                ? '<span class="status-dot present"></span>' 
+                                : status === 'absent' 
+                                    ? '<span class="status-dot absent"></span>' : '';
+                            return `
+                                <div class="student-row ${statusClass} ${focusClass}" id="student-row-${index}" data-index="${index}">
+                                    <div class="roll-number">${student.roll}</div>
+                                    <div class="student-name">
+                                        ${student.name}
+                                        <span id="status-dot-${index}">${statusDot}</span>
+                                    </div>
+                                    <div class="attendance-btns">
+                                        <button class="present-btn ${status === 'present' ? 'active' : ''}" 
+                                                id="present-btn-${index}"
+                                                onclick="markAttendanceClick(${index}, 'present')">
+                                            ✓ Present
+                                        </button>
+                                        <button class="absent-btn ${status === 'absent' ? 'active' : ''}" 
+                                                id="absent-btn-${index}"
+                                                onclick="markAttendanceClick(${index}, 'absent')">
+                                            ✗ Absent
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="done-section">
+                        <button class="done-btn" onclick="completeAttendance()">✓ Save Attendance</button>
+                        <button onclick="loadSubjectSelection()" style="margin-left: 10px; background: #6c757d;">Cancel</button>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => scrollToStudent(focusedStudentIndex), 100);
+        }
+
+        function scrollToStudent(index) {
+            const element = document.getElementById(`student-row-${index}`);
+            if (element) element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function updateStudentRow(index, status) {
+            const row = document.getElementById(`student-row-${index}`);
+            const presentBtn = document.getElementById(`present-btn-${index}`);
+            const absentBtn = document.getElementById(`absent-btn-${index}`);
+            const statusDot = document.getElementById(`status-dot-${index}`);
+
+            if (!row) return;
+
+            row.classList.remove('marked-present', 'marked-absent');
+            if (status === 'present') row.classList.add('marked-present');
+            else if (status === 'absent') row.classList.add('marked-absent');
+
+            presentBtn.classList.remove('active');
+            absentBtn.classList.remove('active');
+            if (status === 'present') presentBtn.classList.add('active');
+            else if (status === 'absent') absentBtn.classList.add('active');
+
+            if (status === 'present') statusDot.innerHTML = '<span class="status-dot present"></span>';
+            else if (status === 'absent') statusDot.innerHTML = '<span class="status-dot absent"></span>';
+            else statusDot.innerHTML = '';
+        }
+
+        function updateFocus(oldIndex, newIndex) {
+            const oldRow = document.getElementById(`student-row-${oldIndex}`);
+            const newRow = document.getElementById(`student-row-${newIndex}`);
+
+            if (oldRow) oldRow.classList.remove('focused');
+            if (newRow) newRow.classList.add('focused');
+
+            focusedStudentIndex = newIndex;
+            scrollToStudent(newIndex);
+        }
+
+        function updateStats() {
+            let presentCount = 0, absentCount = 0, pendingCount = 0;
+            for (const student of currentStudents) {
+                const status = attendanceData[student.roll];
+                if (status === 'present') presentCount++;
+                else if (status === 'absent') absentCount++;
+                else pendingCount++;
+            }
+
+            const presentEl = document.getElementById('presentCount');
+            const absentEl = document.getElementById('absentCount');
+            const pendingEl = document.getElementById('pendingCount');
+
+            if (presentEl) presentEl.textContent = presentCount;
+            if (absentEl) absentEl.textContent = absentCount;
+            if (pendingEl) pendingEl.textContent = pendingCount;
+        }
+
+        function markAttendanceClick(index, status) {
+            const student = currentStudents[index];
+            attendanceData[student.roll] = status;
+            updateStudentRow(index, status);
+            updateStats();
+            if (index < currentStudents.length - 1) updateFocus(index, index + 1);
+        }
+
+        function markAttendanceKeyboard(status) {
+            if (!isAttendanceMode || focusedStudentIndex < 0 || focusedStudentIndex >= currentStudents.length) return;
+
+            const student = currentStudents[focusedStudentIndex];
+            attendanceData[student.roll] = status;
+            updateStudentRow(focusedStudentIndex, status);
+            updateStats();
+
+            if (focusedStudentIndex < currentStudents.length - 1) {
+                updateFocus(focusedStudentIndex, focusedStudentIndex + 1);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isAttendanceMode) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+
+            const key = e.key.toLowerCase();
+
+            if (key === 'p') { e.preventDefault(); markAttendanceKeyboard('present'); }
+            else if (key === 'a') { e.preventDefault(); markAttendanceKeyboard('absent'); }
+            else if (key === 'arrowup') {
+                e.preventDefault();
+                if (focusedStudentIndex > 0) updateFocus(focusedStudentIndex, focusedStudentIndex - 1);
+            }
+            else if (key === 'arrowdown') {
+                e.preventDefault();
+                if (focusedStudentIndex < currentStudents.length - 1) updateFocus(focusedStudentIndex, focusedStudentIndex + 1);
+            }
+        });
+
+        async function changeAttendanceDate() {
+            currentAttendanceDate = document.getElementById('attendanceDate').value;
+            await loadAttendanceInterface();
+        }
+
+        async function completeAttendance() {
+            let allMarked = true;
+            for (const student of currentStudents) {
+                if (!attendanceData[student.roll]) { allMarked = false; break; }
+            }
+
+            if (!allMarked) {
+                showMessage('Please mark attendance for all students', 'error');
+                return;
+            }
+
+            const attendanceKey = `${currentDept}_${currentYear}_${currentSemester}_${currentSection}_${currentSubject.code}_${currentTeacher.name}_${currentAttendanceDate}`;
+            const attendanceRecords = await getAllFromStore('attendance');
+            const existing = attendanceRecords.find(a => a.key === attendanceKey);
+
+            if (existing) {
+                existing.data = { ...attendanceData };
+                await updateInStore('attendance', existing);
+            } else {
+                await saveToStore('attendance', {
+                    key: attendanceKey,
+                    dept: currentDept,
+                    year: currentYear,
+                    semester: currentSemester,
+                    section: currentSection,
+                    subjectCode: currentSubject.code,
+                    subjectName: currentSubject.name,
+                    teacherName: currentTeacher.name,
+                    date: currentAttendanceDate,
+                    data: { ...attendanceData }
+                });
+            }
+
+            const accessKey = `${currentDept}_${currentYear}_${currentSemester}_${currentSection}_${currentSubject.code}_${currentTeacher.name}`;
+            const lastAccessData = await getAllFromStore('lastAccess');
+            const lastAccess = lastAccessData.find(la => la.key === accessKey);
+
+            if (lastAccess) {
+                lastAccess.timestamp = Date.now();
+                await updateInStore('lastAccess', lastAccess);
+            } else {
+                await saveToStore('lastAccess', { key: accessKey, timestamp: Date.now() });
+            }
+
+            isAttendanceMode = false;
+            showMessage('Attendance saved successfully!', 'success');
+            setTimeout(() => loadSubjectSelection(), 2000);
+        }
+
+        // =====================================================
+        // ADMIN PANEL (with local file load feature)
+        // =====================================================
+        function openAdminPanel() {
+            document.getElementById('adminModal').classList.add('show');
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminModal').classList.remove('show');
+            document.getElementById('adminLoginContent').style.display = 'block';
+            document.getElementById('adminPanelContent').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        async function verifyAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === 'admin123') {
+                document.getElementById('adminLoginContent').style.display = 'none';
+                document.getElementById('adminPanelContent').style.display = 'block';
+                await showAdminDeptSelection();
+            } else {
+                showMessage('Password not matched', 'error');
+            }
+        }
+
+        async function showAdminDeptSelection() {
+            const depts = await getAllFromStore('departments');
+            
+            document.getElementById('adminPanelContent').innerHTML = `
+                <div class="admin-panel">
+                    <div class="admin-header">
+                        <h2>🛠️ Admin Control Panel</h2>
+                        <p style="margin-top: 10px; opacity: 0.9;">Select Department to Manage</p>
+                    </div>
+
+                    <div class="dept-select-container" style="min-height: 200px;">
+                        <h3 style="color: #667eea; margin-bottom: 20px;">📂 Select Department</h3>
+                        <div class="dept-cards">
+                            ${depts.map(d => `
+                                <div class="dept-card" onclick="selectAdminDept('${d.code}')">
+                                    <h3>${d.code}</h3>
+                                    <p>${d.name}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="done-section">
+                        <button onclick="closeAdminPanel()" style="background: #6c757d;">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        let adminDept = '';
+
+        async function selectAdminDept(dept) {
+            adminDept = dept;
+            await loadAdminPanel();
+        }
+
+        async function loadAdminPanel() {
+            const subjects = await getAllFromStore('subjects');
+            const students = await getAllFromStore('students');
+            const sectionsData = await getAllFromStore('sections');
+
+            const deptSubjects = subjects.filter(s => s.dept === adminDept);
+            const deptStudents = students.filter(s => s.dept === adminDept);
+            const deptSections = sectionsData.filter(s => s.dept === adminDept);
+
+            let totalTeachers = 0;
+            deptSubjects.forEach(s => totalTeachers += s.teachers.length);
+
+            const content = document.getElementById('adminPanelContent');
+            content.innerHTML = `
+                <div class="admin-panel">
+                    <div class="admin-header">
+                        <h2>🛠️ ${adminDept} - Admin Control Panel</h2>
+                        <p style="margin-top: 10px; opacity: 0.9;">Manage subjects, sections, teachers & students</p>
+                    </div>
+
+                    <div class="admin-stats">
+                        <div class="admin-stat-card">
+                            <div class="stat-number">${deptSubjects.length}</div>
+                            <div class="stat-label">Total Subjects</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-number">${deptStudents.length}</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-number">${totalTeachers}</div>
+                            <div class="stat-label">Total Teachers</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="stat-number">${deptSections.length}</div>
+                            <div class="stat-label">Configurations</div>
+                        </div>
+                    </div>
+
+                    
+
+                    <div class="admin-section">
+                        <h3>📋 Select Year & Semester</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Year:</label>
+                                <select id="adminYear" onchange="updateAdminSemester()">
+                                    <option value="">Select Year</option>
+                                    <option value="1st">1st Year</option>
+                                    <option value="2nd">2nd Year</option>
+                                    <option value="3rd">3rd Year</option>
+                                    <option value="4th">4th Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Semester:</label>
+                                <select id="adminSemester" onchange="loadAdminData()" disabled>
+                                    <option value="">Select Semester</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="adminDataSection"></div>
+
+                    <div class="done-section">
+                        <button class="done-btn" onclick="adminDone()">✓ Save & Close</button>
+                        <button onclick="showAdminDeptSelection()" style="margin-left: 10px; background: #6c757d;">Back to Departments</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAdminSemester() {
+            const year = document.getElementById('adminYear').value;
+            const semesterSelect = document.getElementById('adminSemester');
+
+            if (!year) {
+                semesterSelect.disabled = true;
+                semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+                document.getElementById('adminDataSection').innerHTML = '';
+                return;
+            }
+
+            semesterSelect.disabled = false;
+            const semesters = yearSemesterMap[year] || [];
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>' +
+                semesters.map(s => `<option value="${s}">Semester ${s}</option>`).join('');
+        }
+
+        async function loadAdminData() {
+            const year = document.getElementById('adminYear').value;
+            const semester = document.getElementById('adminSemester').value;
+
+            if (!year || !semester) {
+                document.getElementById('adminDataSection').innerHTML = '';
+                return;
+            }
+
+            const subjects = await getAllFromStore('subjects');
+            const students = await getAllFromStore('students');
+            const sectionsData = await getAllFromStore('sections');
+
+            const filtered = subjects.filter(s => s.dept === adminDept && s.year === year && s.semester === semester);
+            const filteredStudents = students.filter(s => s.dept === adminDept && s.year === year && s.semester === semester);
+            
+            const sectionConfig = sectionsData.find(s => s.dept === adminDept && s.year === year && s.semester === semester);
+            const availableSections = sectionConfig ? sectionConfig.sections : ['A'];
+
+            let totalTeachersHere = 0;
+            filtered.forEach(s => totalTeachersHere += s.teachers.length);
+
+            document.getElementById('adminDataSection').innerHTML = `
+                <div class="admin-stats" style="margin-top: 20px;">
+                    <div class="admin-stat-card" style="border-left-color: #38ef7d;">
+                        <div class="stat-number">${filteredStudents.length}</div>
+                        <div class="stat-label">Students (This Sem)</div>
+                    </div>
+                    <div class="admin-stat-card" style="border-left-color: #ff6a00;">
+                        <div class="stat-number">${filtered.length}</div>
+                        <div class="stat-label">Subjects (This Sem)</div>
+                    </div>
+                    <div class="admin-stat-card" style="border-left-color: #9b59b6;">
+                        <div class="stat-number">${totalTeachersHere}</div>
+                        <div class="stat-label">Teachers (This Sem)</div>
+                    </div>
+                    <div class="admin-stat-card" style="border-left-color: #3498db;">
+                        <div class="stat-number">${availableSections.length}</div>
+                        <div class="stat-label">Sections</div>
+                    </div>
+                </div>
+
+                <div class="admin-section">
+                    <h3>📂 Sections Management</h3>
+                    <p style="margin-bottom: 15px; color: #666;">Maximum 6 sections allowed per semester</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                        ${availableSections.map(sec => `
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                <span>Section ${sec}</span>
+                                ${availableSections.length > 1 ? `<button onclick="removeSection('${year}', '${semester}', '${sec}')" style="background: rgba(255,255,255,0.2); padding: 5px 10px; font-size: 0.8em;">✕</button>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${availableSections.length < 6 ? `
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="newSectionLetter">
+                                ${['A','B','C','D','E','F'].filter(s => !availableSections.includes(s)).map(s => `<option value="${s}">${s}</option>`).join('')}
+                            </select>
+                            <button onclick="addSection('${year}', '${semester}')">+ Add Section</button>
+                        </div>
+                    ` : '<p style="color: #e74c3c;">Maximum sections reached</p>'}
+                </div>
+
+                <div class="admin-section">
+                    <h3>📚 Subjects & Teachers</h3>
+                    <div id="subjectsList">
+                        ${filtered.map(s => `
+                            <div class="subject-card">
+                                <h4>${s.code} - ${s.name}</h4>
+                                <div class="teacher-list">
+                                    ${s.teachers.map((t, i) => `
+                                        <div class="teacher-item">
+                                            <input type="text" value="${t.name}" id="teacher_${s.id}_${i}_name" placeholder="Teacher Name">
+                                            <input type="text" value="${t.password}" id="teacher_${s.id}_${i}_pass" placeholder="Password">
+                                            <input type="text" value="${t.emergencyPassword}" id="teacher_${s.id}_${i}_epass" placeholder="Emergency Pass">
+                                            <button class="delete-btn" onclick="deleteTeacher(${s.id}, ${i})">✕</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                    ${s.teachers.length < 5 ? `<button onclick="addTeacher(${s.id})">+ Add Teacher</button>` : ''}
+                                    <button class="delete-btn" onclick="deleteSubject(${s.id})">Delete Subject</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 15px; margin-top: 20px; border: 2px dashed #667eea;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">➕ Add New Subject</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Subject Code:</label>
+                                <input type="text" id="newSubjectCode" placeholder="e.g., BCAC404">
+                            </div>
+                            <div class="form-group">
+                                <label>Subject Name:</label>
+                                <input type="text" id="newSubjectName" placeholder="e.g., Data Structures">
+                            </div>
+                        </div>
+                        <button onclick="addNewSubject('${year}', '${semester}')" style="margin-top: 15px;">+ Add Subject</button>
+                    </div>
+                </div>
+
+                <div class="admin-section">
+                    <h3>👥 Students (by Section)</h3>
+                    <div class="section-tabs" style="margin-bottom: 20px;">
+                        ${availableSections.map((sec, idx) => `
+                            <div class="section-tab ${idx === 0 ? 'active' : ''}" onclick="showStudentSection('${sec}', this)" id="admin-section-tab-${sec}">
+                                Section ${sec} (${filteredStudents.filter(st => st.section === sec).length})
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    ${availableSections.map((sec, idx) => `
+                        <div class="student-section-content" id="student-section-${sec}" style="${idx !== 0 ? 'display: none;' : ''}">
+                            <!-- Upload Excel Section -->
+                            <div class="file-upload-area" onclick="document.getElementById('excelFile_${sec}').click()" ondrop="handleFileDrop(event, '${sec}')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                <div class="file-upload-icon">📁</div>
+                                <h4 style="color: #667eea;">Upload Excel/CSV File</h4>
+                                <p style="color: #666; margin-top: 10px;">Click or drag & drop file here</p>
+                                <p style="color: #999; font-size: 0.85em; margin-top: 5px;">Excel: needs "Roll Number" and "Name" columns | CSV: Department,Year,Semester,Section,Roll,Name</p>
+                                <input type="file" id="excelFile_${sec}" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleExcelUpload(event, '${year}', '${semester}', '${sec}')">
+                            </div>
+
+                            <!-- Bulk Add Section -->
+                            <div class="bulk-add-section">
+                                <h4 style="color: #4caf50; margin-bottom: 15px;">📝 Bulk Add Students</h4>
+                                <div class="form-group" style="max-width: 200px;">
+                                    <label>Number of Students:</label>
+                                    <input type="number" id="bulkCount_${sec}" min="1" max="100" value="5" onchange="generateBulkInputs('${sec}', '${year}', '${semester}')">
+                                </div>
+                                <button onclick="generateBulkInputs('${sec}', '${year}', '${semester}')" style="margin: 10px 0;">Generate Fields</button>
+                                <div id="bulkInputs_${sec}" class="bulk-inputs"></div>
+                                <button onclick="saveBulkStudents('${sec}', '${year}', '${semester}')" id="saveBulkBtn_${sec}" style="display: none; margin-top: 15px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                                    ✓ Save All Students
+                                </button>
+                            </div>
+
+                            <!-- Manual Add Section -->
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin-top: 15px; border: 2px dashed #667eea;">
+                                <h4 style="color: #667eea; margin-bottom: 15px;">➕ Add Single Student</h4>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Roll Number:</label>
+                                        <input type="text" id="newStudentRoll_${sec}" placeholder="e.g., BCA24${sec}001">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Student Name:</label>
+                                        <input type="text" id="newStudentName_${sec}" placeholder="e.g., John Doe">
+                                    </div>
+                                </div>
+                                <button onclick="addNewStudent('${year}', '${semester}', '${sec}')" style="margin-top: 15px;">+ Add to Section ${sec}</button>
+                            </div>
+
+                            <!-- Existing Students List -->
+                            <h4 style="margin-top: 20px; color: #333;">📋 Existing Students (${filteredStudents.filter(st => st.section === sec).length})</h4>
+                            <div class="student-list">
+                                ${filteredStudents.filter(st => st.section === sec).sort((a, b) => a.roll.localeCompare(b.roll)).map(s => `
+                                    <div class="student-item">
+                                        <input type="text" value="${s.roll}" id="student_${s.id}_roll" placeholder="Roll Number">
+                                        <input type="text" value="${s.name}" id="student_${s.id}_name" placeholder="Student Name">
+                                        <button class="delete-btn" onclick="deleteStudent(${s.id})">✕</button>
+                                    </div>
+                                `).join('')}
+                                ${filteredStudents.filter(st => st.section === sec).length === 0 ? '<p style="text-align: center; color: #666; padding: 20px;">No students in this section</p>' : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showStudentSection(section, tabElement) {
+            document.querySelectorAll('.student-section-content').forEach(el => el.style.display = 'none');
+            document.getElementById(`student-section-${section}`).style.display = 'block';
+            document.querySelectorAll('[id^="admin-section-tab-"]').forEach(el => el.classList.remove('active'));
+            tabElement.classList.add('active');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        function handleFileDrop(e, section) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const year = document.getElementById('adminYear').value;
+                const semester = document.getElementById('adminSemester').value;
+                processExcelFile(file, year, semester, section);
+            }
+        }
+
+        function handleExcelUpload(e, year, semester, section) {
+            const file = e.target.files[0];
+            if (file) processExcelFile(file, year, semester, section);
+        }
+
+        async function processExcelFile(file, year, semester, section) {
+            try {
+                // Handle CSV files
+                if (file.name.endsWith('.csv')) {
+                    const text = await file.text();
+                    const csvStudents = parseCSVToStudents(text);
+                    
+                    if (csvStudents.length > 0) {
+                        const existingStudents = await getAllFromStore('students');
+                        let addedCount = 0;
+
+                        for (const student of csvStudents) {
+                            const duplicate = existingStudents.find(s => s.roll === student.roll);
+                            if (!duplicate) {
+                                await saveToStore('students', student);
+                                addedCount++;
+                            }
+                        }
+
+                        showMessage(`✅ ${addedCount} students added from CSV!`, 'success');
+                        await loadAdminData();
+                        return;
+                    }
+                }
+
+                // Handle Excel files
+                const data = await readExcelFile(file);
+                if (data.length === 0) {
+                    showMessage('No data found in file', 'error');
+                    return;
+                }
+
+                const headers = Object.keys(data[0]);
+                let rollCol = headers.find(h => h.toLowerCase().includes('roll') || h.toLowerCase().includes('id') || h.toLowerCase().includes('number'));
+                let nameCol = headers.find(h => h.toLowerCase().includes('name') || h.toLowerCase().includes('student'));
+
+                if (!rollCol || !nameCol) {
+                    showMessage('Could not find "Roll Number" and "Name" columns', 'error');
+                    return;
+                }
+
+                let addedCount = 0;
+                const students = await getAllFromStore('students');
+
+                for (const row of data) {
+                    const roll = row[rollCol]?.toString().trim();
+                    const name = row[nameCol]?.toString().trim();
+
+                    if (roll && name) {
+                        const duplicate = students.find(s => s.roll === roll);
+                        if (!duplicate) {
+                            await saveToStore('students', {
+                                dept: adminDept,
+                                year,
+                                semester,
+                                section,
+                                roll,
+                                name
+                            });
+                            addedCount++;
+                        }
+                    }
+                }
+
+                showMessage(`✅ ${addedCount} students added!`, 'success');
+                await loadAdminData();
+            } catch (error) {
+                showMessage('Error processing file: ' + error.message, 'error');
+            }
+        }
+
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const workbook = XLSX.read(e.target.result, { type: 'binary' });
+                        const sheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[sheetName];
+                        const data = XLSX.utils.sheet_to_json(sheet);
+                        resolve(data);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                reader.onerror = reject;
+                reader.readAsBinaryString(file);
+            });
+        }
+
+        function generateBulkInputs(section, year, semester) {
+            const count = parseInt(document.getElementById(`bulkCount_${section}`).value) || 5;
+            const container = document.getElementById(`bulkInputs_${section}`);
+            
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                html += `
+                    <div class="bulk-input-row">
+                        <span style="font-weight: 600; color: #667eea;">${i + 1}.</span>
+                        <input type="text" id="bulk_roll_${section}_${i}" placeholder="Roll Number">
+                        <input type="text" id="bulk_name_${section}_${i}" placeholder="Student Name">
+                        <button onclick="clearBulkRow('${section}', ${i})" style="padding: 5px 10px; background: #dc3545;">✕</button>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            document.getElementById(`saveBulkBtn_${section}`).style.display = 'inline-block';
+        }
+
+        function clearBulkRow(section, index) {
+            document.getElementById(`bulk_roll_${section}_${index}`).value = '';
+            document.getElementById(`bulk_name_${section}_${index}`).value = '';
+        }
+
+        async function saveBulkStudents(section, year, semester) {
+            const count = parseInt(document.getElementById(`bulkCount_${section}`).value) || 5;
+            const students = await getAllFromStore('students');
+            let addedCount = 0;
+
+            for (let i = 0; i < count; i++) {
+                const roll = document.getElementById(`bulk_roll_${section}_${i}`)?.value.trim();
+                const name = document.getElementById(`bulk_name_${section}_${i}`)?.value.trim();
+
+                if (roll && name) {
+                    const duplicate = students.find(s => s.roll === roll);
+                    if (!duplicate) {
+                        await saveToStore('students', {
+                            dept: adminDept, year, semester, section, roll, name
+                        });
+                        addedCount++;
+                    }
+                }
+            }
+
+            if (addedCount > 0) {
+                showMessage(`✅ ${addedCount} students added!`, 'success');
+                await loadAdminData();
+            } else {
+                showMessage('No valid students to add', 'error');
+            }
+        }
+
+        async function addSection(year, semester) {
+            const newSection = document.getElementById('newSectionLetter').value;
+            if (!newSection) return;
+
+            const sectionsData = await getAllFromStore('sections');
+            let sectionConfig = sectionsData.find(s => s.dept === adminDept && s.year === year && s.semester === semester);
+
+            if (sectionConfig) {
+                if (!sectionConfig.sections.includes(newSection)) {
+                    sectionConfig.sections.push(newSection);
+                    sectionConfig.sections.sort();
+                    await updateInStore('sections', sectionConfig);
+                }
+            } else {
+                await saveToStore('sections', { dept: adminDept, year, semester, sections: [newSection] });
+            }
+
+            showMessage(`Section ${newSection} added!`, 'success');
+            await loadAdminData();
+        }
+
+        async function removeSection(year, semester, section) {
+            if (!confirm(`Are you sure you want to remove Section ${section}? All students in this section will be deleted.`)) return;
+
+            const sectionsData = await getAllFromStore('sections');
+            let sectionConfig = sectionsData.find(s => s.dept === adminDept && s.year === year && s.semester === semester);
+
+            if (sectionConfig) {
+                sectionConfig.sections = sectionConfig.sections.filter(s => s !== section);
+                await updateInStore('sections', sectionConfig);
+            }
+
+            const students = await getAllFromStore('students');
+            for (const student of students) {
+                if (student.dept === adminDept && student.year === year && student.semester === semester && student.section === section) {
+                    await deleteFromStore('students', student.id);
+                }
+            }
+
+            showMessage(`Section ${section} removed!`, 'success');
+            await loadAdminData();
+        }
+
+        async function addNewSubject(year, semester) {
+            const code = document.getElementById('newSubjectCode').value.trim();
+            const name = document.getElementById('newSubjectName').value.trim();
+
+            if (!code || !name) {
+                showMessage('Please enter subject code and name', 'error');
+                return;
+            }
+
+            await saveToStore('subjects', { dept: adminDept, year, semester, code, name, teachers: [] });
+            showMessage('Subject added!', 'success');
+            await loadAdminData();
+        }
+
+        async function addTeacher(subjectId) {
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+
+            if (subject.teachers.length >= 5) {
+                showMessage('Maximum 5 teachers allowed per subject', 'error');
+                return;
+            }
+
+            subject.teachers.push({ name: '', password: '', emergencyPassword: 'bca_2024-28' });
+            await updateInStore('subjects', subject);
+            await loadAdminData();
+        }
+
+        async function deleteTeacher(subjectId, teacherIndex) {
+            if (!confirm('Delete this teacher?')) return;
+
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+            subject.teachers.splice(teacherIndex, 1);
+
+            await updateInStore('subjects', subject);
+            showMessage('Teacher deleted!', 'success');
+            await loadAdminData();
+        }
+
+        async function deleteSubject(subjectId) {
+            if (!confirm('Delete this subject?')) return;
+            await deleteFromStore('subjects', subjectId);
+            showMessage('Subject deleted!', 'success');
+            await loadAdminData();
+        }
+
+        async function addNewStudent(year, semester, section) {
+            const roll = document.getElementById(`newStudentRoll_${section}`).value.trim();
+            const name = document.getElementById(`newStudentName_${section}`).value.trim();
+
+            if (!roll || !name) {
+                showMessage('Please enter roll number and name', 'error');
+                return;
+            }
+
+            const students = await getAllFromStore('students');
+            const duplicate = students.find(s => s.roll === roll);
+
+            if (duplicate) {
+                showMessage('Roll number already exists', 'error');
+                return;
+            }
+
+            await saveToStore('students', { dept: adminDept, year, semester, section, roll, name });
+            showMessage('Student added!', 'success');
+            await loadAdminData();
+        }
+
+        async function deleteStudent(studentId) {
+            if (!confirm('Delete this student?')) return;
+            await deleteFromStore('students', studentId);
+            showMessage('Student deleted!', 'success');
+            await loadAdminData();
+        }
+
+        async function adminDone() {
+            const year = document.getElementById('adminYear')?.value;
+            const semester = document.getElementById('adminSemester')?.value;
+
+            if (!year || !semester) {
+                closeAdminPanel();
+                return;
+            }
+
+            const subjects = await getAllFromStore('subjects');
+            const students = await getAllFromStore('students');
+
+            for (const subject of subjects) {
+                if (subject.dept === adminDept && subject.year === year && subject.semester === semester) {
+                    for (let i = 0; i < subject.teachers.length; i++) {
+                        const nameInput = document.getElementById(`teacher_${subject.id}_${i}_name`);
+                        const passInput = document.getElementById(`teacher_${subject.id}_${i}_pass`);
+                        const epassInput = document.getElementById(`teacher_${subject.id}_${i}_epass`);
+
+                        if (nameInput) subject.teachers[i].name = nameInput.value;
+                        if (passInput) subject.teachers[i].password = passInput.value;
+                        if (epassInput) subject.teachers[i].emergencyPassword = epassInput.value;
+                    }
+                    await updateInStore('subjects', subject);
+                }
+            }
+
+            for (const student of students) {
+                if (student.dept === adminDept && student.year === year && student.semester === semester) {
+                    const rollInput = document.getElementById(`student_${student.id}_roll`);
+                    const nameInput = document.getElementById(`student_${student.id}_name`);
+
+                    if (rollInput) student.roll = rollInput.value;
+                    if (nameInput) student.name = nameInput.value;
+                    await updateInStore('students', student);
+                }
+            }
+
+            showMessage('All changes saved!', 'success');
+            closeAdminPanel();
+            
+            if (currentDept && currentYear && currentSemester) {
+                await loadSectionSelection();
+            }
+        }
+
+        // =====================================================
+        // DOWNLOAD PANEL
+        // =====================================================
+        function openDownloadPanel() {
+            document.getElementById('downloadModal').classList.add('show');
+            loadDownloadContent();
+        }
+
+        function closeDownloadPanel() {
+            document.getElementById('downloadModal').classList.remove('show');
+        }
+
+        async function loadDownloadContent() {
+            const attendanceRecords = await getAllFromStore('attendance');
+            const departments = await getAllFromStore('departments');
+
+            if (attendanceRecords.length === 0) {
+                document.getElementById('downloadContent').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="font-size: 3em;">📭</p>
+                        <p style="color: #666; margin-top: 15px;">No attendance records found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('downloadContent').innerHTML = `
+                <div class="form-grid" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Department:</label>
+                        <select id="downloadDept" onchange="updateDownloadFilters()">
+                            <option value="">All Departments</option>
+                            ${departments.map(d => `<option value="${d.code}">${d.code}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Year:</label>
+                        <select id="downloadYear" onchange="updateDownloadSemesterFilter()">
+                            <option value="">All Years</option>
+                            <option value="1st">1st Year</option>
+                            <option value="2nd">2nd Year</option>
+                            <option value="3rd">3rd Year</option>
+                            <option value="4th">4th Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Semester:</label>
+                        <select id="downloadSemester" onchange="filterDownloadRecords()">
+                            <option value="">All Semesters</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Section:</label>
+                        <select id="downloadSection" onchange="filterDownloadRecords()">
+                            <option value="">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                            <option value="D">Section D</option>
+                            <option value="E">Section E</option>
+                            <option value="F">Section F</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>From Date:</label>
+                        <input type="date" id="downloadFromDate" onchange="filterDownloadRecords()">
+                    </div>
+                    <div class="form-group">
+                        <label>To Date:</label>
+                        <input type="date" id="downloadToDate" onchange="filterDownloadRecords()">
+                    </div>
+                </div>
+                <div id="downloadList" class="download-list"></div>
+                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button onclick="downloadAllFiltered()" class="download-btn">📥 Download All Filtered</button>
+                    <button onclick="downloadConsolidatedReport()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">📊 Consolidated Report</button>
+                    <button onclick="openFinalReportModal()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📋 Final Report (Subject-wise)</button>
+                    <button onclick="downloadFullYearlyReport()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">📚 Full Yearly Report</button>
+                </div>
+            `;
+
+            filterDownloadRecords();
+        }
+
+        function updateDownloadFilters() {
+            filterDownloadRecords();
+        }
+
+        function updateDownloadSemesterFilter() {
+            const year = document.getElementById('downloadYear').value;
+            const semesterSelect = document.getElementById('downloadSemester');
+
+            if (!year) {
+                semesterSelect.innerHTML = '<option value="">All Semesters</option>';
+            } else {
+                const semesters = yearSemesterMap[year] || [];
+                semesterSelect.innerHTML = '<option value="">All Semesters</option>' +
+                    semesters.map(s => `<option value="${s}">Semester ${s}</option>`).join('');
+            }
+            filterDownloadRecords();
+        }
+
+        async function filterDownloadRecords() {
+            const dept = document.getElementById('downloadDept')?.value || '';
+            const year = document.getElementById('downloadYear')?.value || '';
+            const semester = document.getElementById('downloadSemester')?.value || '';
+            const section = document.getElementById('downloadSection')?.value || '';
+            const fromDate = document.getElementById('downloadFromDate')?.value || '';
+            const toDate = document.getElementById('downloadToDate')?.value || '';
+
+            const attendanceRecords = await getAllFromStore('attendance');
+
+            let filtered = attendanceRecords.filter(record => {
+                if (dept && record.dept !== dept) return false;
+                if (year && record.year !== year) return false;
+                if (semester && record.semester !== semester) return false;
+                if (section && record.section !== section) return false;
+                if (fromDate && record.date < fromDate) return false;
+                if (toDate && record.date > toDate) return false;
+                return true;
+            });
+
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const downloadList = document.getElementById('downloadList');
+            if (!downloadList) return;
+
+            if (filtered.length === 0) {
+                downloadList.innerHTML = `<div style="text-align: center; padding: 30px; color: #666;"><p>No records match the selected filters</p></div>`;
+                return;
+            }
+
+            downloadList.innerHTML = filtered.map(record => {
+                const presentCount = Object.values(record.data).filter(v => v === 'present').length;
+                const absentCount = Object.values(record.data).filter(v => v === 'absent').length;
+                const total = presentCount + absentCount;
+
+                return `
+                    <div class="download-item">
+                        <div>
+                            <strong>${record.subjectCode} - ${record.subjectName}</strong>
+                            <br>
+                            <span style="color: #666; font-size: 0.9em;">
+                                ${record.dept} | ${record.year} Year | Sem ${record.semester} | Section ${record.section} | ${record.teacherName} | ${formatDisplayDate(record.date)}
+                            </span>
+                            <br>
+                            <span style="font-size: 0.85em;">
+                                <span style="color: #38ef7d;">✓ ${presentCount}</span> | 
+                                <span style="color: #ff6a00;">✗ ${absentCount}</span> | 
+                                Total: ${total}
+                            </span>
+                        </div>
+                        <button onclick="downloadSingleRecord('${record.key}')" class="download-btn" style="padding: 8px 15px;">📥</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatDisplayDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        async function downloadSingleRecord(key) {
+            const attendanceRecords = await getAllFromStore('attendance');
+            const record = attendanceRecords.find(r => r.key === key);
+            if (!record) return;
+
+            const students = await getAllFromStore('students');
+            const filteredStudents = students.filter(s => 
+                s.dept === record.dept && s.year === record.year && s.semester === record.semester && s.section === record.section
+            ).sort((a, b) => a.roll.localeCompare(b.roll));
+
+            const data = [
+                ['SVIMS Attendance Report'], [''],
+                ['Subject Code', record.subjectCode], ['Subject Name', record.subjectName],
+                ['Department', record.dept], ['Year', record.year], ['Semester', record.semester],
+                ['Section', record.section], ['Teacher', record.teacherName],
+                ['Date', formatDisplayDate(record.date)], [''],
+                ['Roll Number', 'Student Name', 'Status']
+            ];
+
+            filteredStudents.forEach(student => {
+                data.push([student.roll, student.name, record.data[student.roll] || 'Not Marked']);
+            });
+
+            const presentCount = Object.values(record.data).filter(v => v === 'present').length;
+            const absentCount = Object.values(record.data).filter(v => v === 'absent').length;
+
+            data.push([''], ['Summary'], ['Total Present', presentCount], ['Total Absent', absentCount], ['Total Students', filteredStudents.length]);
+
+            exportToExcel(data, `Attendance_${record.subjectCode}_${record.section}_${record.date}`);
+        }
+
+        async function downloadAllFiltered() {
+            const dept = document.getElementById('downloadDept')?.value || '';
+            const year = document.getElementById('downloadYear')?.value || '';
+            const semester = document.getElementById('downloadSemester')?.value || '';
+            const section = document.getElementById('downloadSection')?.value || '';
+            const fromDate = document.getElementById('downloadFromDate')?.value || '';
+            const toDate = document.getElementById('downloadToDate')?.value || '';
+
+            const attendanceRecords = await getAllFromStore('attendance');
+
+            let filtered = attendanceRecords.filter(record => {
+                if (dept && record.dept !== dept) return false;
+                if (year && record.year !== year) return false;
+                if (semester && record.semester !== semester) return false;
+                if (section && record.section !== section) return false;
+                if (fromDate && record.date < fromDate) return false;
+                if (toDate && record.date > toDate) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                showMessage('No records to download', 'error');
+                return;
+            }
+
+            const data = [
+                ['SVIMS - All Attendance Records'],
+                ['Generated on', new Date().toLocaleString()], [''],
+                ['Date', 'Department', 'Year', 'Semester', 'Section', 'Subject Code', 'Subject Name', 'Teacher', 'Present', 'Absent', 'Total']
+            ];
+
+            filtered.forEach(record => {
+                const presentCount = Object.values(record.data).filter(v => v === 'present').length;
+                const absentCount = Object.values(record.data).filter(v => v === 'absent').length;
+                data.push([
+                    formatDisplayDate(record.date), record.dept, record.year, record.semester,
+                    record.section, record.subjectCode, record.subjectName, record.teacherName,
+                    presentCount, absentCount, presentCount + absentCount
+                ]);
+            });
+
+            exportToExcel(data, `All_Attendance_${new Date().toISOString().split('T')[0]}`);
+        }
+
+        async function downloadConsolidatedReport() {
+            const dept = document.getElementById('downloadDept')?.value;
+            const year = document.getElementById('downloadYear')?.value;
+            const semester = document.getElementById('downloadSemester')?.value;
+            const section = document.getElementById('downloadSection')?.value;
+
+            if (!dept || !year || !semester || !section) {
+                showMessage('Please select Department, Year, Semester and Section', 'error');
+                return;
+            }
+
+            const students = await getAllFromStore('students');
+            const attendanceRecords = await getAllFromStore('attendance');
+            const subjects = await getAllFromStore('subjects');
+
+            const filteredStudents = students.filter(s => 
+                s.dept === dept && s.year === year && s.semester === semester && s.section === section
+            ).sort((a, b) => a.roll.localeCompare(b.roll));
+
+            const filteredSubjects = subjects.filter(s => s.dept === dept && s.year === year && s.semester === semester);
+            const filteredRecords = attendanceRecords.filter(r => 
+                r.dept === dept && r.year === year && r.semester === semester && r.section === section
+            );
+
+            if (filteredStudents.length === 0) { showMessage('No students found', 'error'); return; }
+
+            const header = ['Roll Number', 'Student Name'];
+            const subjectMap = {};
+
+            filteredSubjects.forEach(sub => {
+                const dates = [...new Set(filteredRecords.filter(r => r.subjectCode === sub.code).map(r => r.date))].sort();
+                dates.forEach(date => {
+                    const key = `${sub.code}_${date}`;
+                    subjectMap[key] = header.length;
+                    header.push(`${sub.code} (${formatDisplayDate(date)})`);
+                });
+            });
+
+            header.push('Total Present', 'Total Absent', 'Total Classes', 'Attendance %');
+
+            const data = [
+                ['SVIMS - Consolidated Attendance Report'],
+                [`${dept} - ${year} Year - Semester ${semester} - Section ${section}`],
+                ['Generated on', new Date().toLocaleString()], [''],
+                header
+            ];
+
+            filteredStudents.forEach(student => {
+                const row = new Array(header.length).fill('');
+                row[0] = student.roll;
+                row[1] = student.name;
+
+                let totalPresent = 0, totalClasses = 0;
+
+                filteredRecords.forEach(record => {
+                    const key = `${record.subjectCode}_${record.date}`;
+                    const colIndex = subjectMap[key];
+                    if (colIndex !== undefined) {
+                        const status = record.data[student.roll];
+                        row[colIndex] = status === 'present' ? 'P' : status === 'absent' ? 'A' : '-';
+                        if (status === 'present') totalPresent++;
+                        if (status) totalClasses++;
+                    }
+                });
+
+                row[header.length - 4] = totalPresent;
+                row[header.length - 3] = totalClasses - totalPresent;
+                row[header.length - 2] = totalClasses;
+                row[header.length - 1] = totalClasses > 0 ? ((totalPresent / totalClasses) * 100).toFixed(2) + '%' : '0%';
+
+                data.push(row);
+            });
+
+            exportToExcel(data, `Consolidated_${dept}_${year}_Sem${semester}_Sec${section}`);
+        }
+
+        function exportToExcel(data, filename) {
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+            XLSX.writeFile(wb, `${filename}.xlsx`);
+            showMessage('File downloaded!', 'success');
+        }
+
+        // =====================================================
+        // FINAL REPORT MODAL
+        // =====================================================
+        function openFinalReportModal() {
+            document.getElementById('finalReportModal').classList.add('show');
+            loadFRDepartments();
+        }
+
+        function closeFinalReportModal() {
+            document.getElementById('finalReportModal').classList.remove('show');
+        }
+
+        async function loadFRDepartments() {
+            const depts = await getAllFromStore('departments');
+            document.getElementById('frDept').innerHTML = '<option value="">Select Department</option>' +
+                depts.map(d => `<option value="${d.code}">${d.code}</option>`).join('');
+        }
+
+        function updateFRYearOptions() {
+            const dept = document.getElementById('frDept').value;
+            const yearSelect = document.getElementById('frYear');
+            
+            if (!dept) {
+                yearSelect.disabled = true;
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
+                document.getElementById('frSemester').disabled = true;
+                document.getElementById('frSection').disabled = true;
+                document.getElementById('frSubject').disabled = true;
+                document.getElementById('frTeacher').disabled = true;
+                return;
+            }
+            
+            yearSelect.disabled = false;
+            yearSelect.innerHTML = `<option value="">Select Year</option>
+                <option value="1st">1st Year</option><option value="2nd">2nd Year</option>
+                <option value="3rd">3rd Year</option><option value="4th">4th Year</option>`;
+        }
+
+        function updateFRSemesterOptions() {
+            const year = document.getElementById('frYear').value;
+            const semesterSelect = document.getElementById('frSemester');
+            
+            if (!year) {
+                semesterSelect.disabled = true;
+                semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+                return;
+            }
+            
+            semesterSelect.disabled = false;
+            const semesters = yearSemesterMap[year] || [];
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>' +
+                semesters.map(s => `<option value="${s}">Semester ${s}</option>`).join('');
+        }
+
+        async function updateFRSectionOptions() {
+            const dept = document.getElementById('frDept').value;
+            const year = document.getElementById('frYear').value;
+            const semester = document.getElementById('frSemester').value;
+            const sectionSelect = document.getElementById('frSection');
+            
+            if (!semester) {
+                sectionSelect.disabled = true;
+                sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                return;
+            }
+            
+            const sectionsData = await getAllFromStore('sections');
+            const sectionConfig = sectionsData.find(s => s.dept === dept && s.year === year && s.semester === semester);
+            const availableSections = sectionConfig ? sectionConfig.sections : ['A'];
+            
+            sectionSelect.disabled = false;
+            sectionSelect.innerHTML = '<option value="">Select Section</option>' +
+                availableSections.map(s => `<option value="${s}">Section ${s}</option>`).join('');
+        }
+
+        async function updateFRSubjectOptions() {
+            const dept = document.getElementById('frDept').value;
+            const year = document.getElementById('frYear').value;
+            const semester = document.getElementById('frSemester').value;
+            const subjectSelect = document.getElementById('frSubject');
+            
+            if (!document.getElementById('frSection').value) {
+                subjectSelect.disabled = true;
+                subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+                return;
+            }
+            
+            const subjects = await getAllFromStore('subjects');
+            const filtered = subjects.filter(s => s.dept === dept && s.year === year && s.semester === semester);
+            
+            subjectSelect.disabled = false;
+            subjectSelect.innerHTML = '<option value="">Select Subject</option>' +
+                filtered.map(s => `<option value="${s.id}">${s.code} - ${s.name}</option>`).join('');
+        }
+
+        async function updateFRTeacherOptions() {
+            const subjectId = parseInt(document.getElementById('frSubject').value);
+            const teacherSelect = document.getElementById('frTeacher');
+            
+            if (!subjectId) {
+                teacherSelect.disabled = true;
+                teacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+                return;
+            }
+            
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+            
+            teacherSelect.disabled = false;
+            teacherSelect.innerHTML = '<option value="">Select Teacher</option>' +
+                subject.teachers.map((t, i) => `<option value="${t.name}">${t.name}</option>`).join('');
+        }
+
+        async function generateFinalReport() {
+            const dept = document.getElementById('frDept').value;
+            const year = document.getElementById('frYear').value;
+            const semester = document.getElementById('frSemester').value;
+            const section = document.getElementById('frSection').value;
+            const subjectId = parseInt(document.getElementById('frSubject').value);
+            const teacherName = document.getElementById('frTeacher').value;
+            const fromDate = document.getElementById('frFromDate').value;
+            const toDate = document.getElementById('frToDate').value;
+            
+            if (!dept || !year || !semester || !section || !subjectId || !teacherName || !fromDate || !toDate) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (fromDate > toDate) {
+                showMessage('From date cannot be greater than To date', 'error');
+                return;
+            }
+            
+            const subjects = await getAllFromStore('subjects');
+            const subject = subjects.find(s => s.id === subjectId);
+            
+            const students = await getAllFromStore('students');
+            const filteredStudents = students.filter(s => 
+                s.dept === dept && s.year === year && s.semester === semester && s.section === section
+            ).sort((a, b) => a.roll.localeCompare(b.roll));
+            
+            if (filteredStudents.length === 0) { showMessage('No students found', 'error'); return; }
+            
+            const attendanceRecords = await getAllFromStore('attendance');
+            const filteredRecords = attendanceRecords.filter(r => 
+                r.dept === dept && r.year === year && r.semester === semester && r.section === section &&
+                r.subjectCode === subject.code && r.teacherName === teacherName &&
+                r.date >= fromDate && r.date <= toDate
+            );
+            
+            const allDatesInRange = [];
+            let currentDateObj = new Date(fromDate);
+            const endDate = new Date(toDate);
+            while (currentDateObj <= endDate) {
+                allDatesInRange.push(currentDateObj.toISOString().split('T')[0]);
+                currentDateObj.setDate(currentDateObj.getDate() + 1);
+            }
+            
+            const header = ['Roll Number', 'Name'];
+            allDatesInRange.forEach(date => header.push(formatDisplayDate(date)));
+            header.push('Total Present', 'Total Classes', 'Percentage');
+            
+            const data = [
+                ['SVIMS - Final Attendance Report'], [''],
+                ['Department', dept], ['Year', year], ['Semester', semester], ['Section', section],
+                ['Subject Code', subject.code], ['Subject Name', subject.name], ['Teacher', teacherName],
+                ['From Date', formatDisplayDate(fromDate)], ['To Date', formatDisplayDate(toDate)],
+                [''], header
+            ];
+            
+            const dateRecordMap = {};
+            filteredRecords.forEach(r => { dateRecordMap[r.date] = r; });
+            
+            filteredStudents.forEach(student => {
+                const row = [student.roll, student.name];
+                let totalPresent = 0, totalClasses = 0;
+                
+                allDatesInRange.forEach(date => {
+                    const record = dateRecordMap[date];
+                    if (record && record.data[student.roll]) {
+                        const status = record.data[student.roll];
+                        row.push(status === 'present' ? 'P' : 'A');
+                        if (status === 'present') totalPresent++;
+                        totalClasses++;
+                    } else {
+                        row.push('N/A');
+                    }
+                });
+                
+                row.push(totalPresent, totalClasses,
+                    totalClasses > 0 ? ((totalPresent / totalClasses) * 100).toFixed(2) + '%' : '0%');
+                data.push(row);
+            });
+            
+            data.push([], ['Report Generated On', new Date().toLocaleString()]);
+            exportToExcel(data, `FinalReport_${subject.code}_${teacherName}_${section}_${fromDate}_to_${toDate}`);
+            closeFinalReportModal();
+        }
+
+        async function downloadFullYearlyReport() {
+            const dept = document.getElementById('downloadDept')?.value;
+            const year = document.getElementById('downloadYear')?.value;
+            const semester = document.getElementById('downloadSemester')?.value;
+            const section = document.getElementById('downloadSection')?.value;
+            
+            if (!dept || !year || !semester || !section) {
+                showMessage('Please select Department, Year, Semester and Section', 'error');
+                return;
+            }
+            
+            const students = await getAllFromStore('students');
+            const filteredStudents = students.filter(s => 
+                s.dept === dept && s.year === year && s.semester === semester && s.section === section
+            ).sort((a, b) => a.roll.localeCompare(b.roll));
+            
+            if (filteredStudents.length === 0) { showMessage('No students found', 'error'); return; }
+            
+            const subjects = await getAllFromStore('subjects');
+            const filteredSubjects = subjects.filter(s => s.dept === dept && s.year === year && s.semester === semester);
+            
+            if (filteredSubjects.length === 0) { showMessage('No subjects found', 'error'); return; }
+            
+            const attendanceRecords = await getAllFromStore('attendance');
+            const filteredRecords = attendanceRecords.filter(r => 
+                r.dept === dept && r.year === year && r.semester === semester && r.section === section
+            );
+            
+            const header = ['Roll Number', 'Name'];
+            filteredSubjects.forEach(sub => {
+                header.push(`${sub.code} (Present/Total)`);
+                header.push(`${sub.code} (%)`);
+            });
+            header.push('Total Present', 'Total Classes', 'Overall Percentage');
+            
+            const data = [
+                ['SVIMS - Full Yearly Report (All Subjects Combined)'], [''],
+                ['Department', dept], ['Year', year], ['Semester', semester], ['Section', section],
+                [''], ['Subjects Included:']
+            ];
+            
+            filteredSubjects.forEach(sub => {
+                const teachers = sub.teachers.map(t => t.name).join(', ');
+                data.push([`${sub.code} - ${sub.name}`, `Teachers: ${teachers}`]);
+            });
+            
+            data.push([], header);
+            
+            filteredStudents.forEach(student => {
+                const row = [student.roll, student.name];
+                let grandTotalPresent = 0, grandTotalClasses = 0;
+                
+                filteredSubjects.forEach(sub => {
+                    const subjectRecords = filteredRecords.filter(r => r.subjectCode === sub.code);
+                    let subjectPresent = 0, subjectTotal = 0;
+                    const processedDates = new Set();
+                    
+                    subjectRecords.forEach(record => {
+                        const dateTeacherKey = `${record.date}_${record.teacherName}`;
+                        if (!processedDates.has(dateTeacherKey)) {
+                            processedDates.add(dateTeacherKey);
+                            if (record.data[student.roll]) {
+                                if (record.data[student.roll] === 'present') subjectPresent++;
+                                subjectTotal++;
+                            }
+                        }
+                    });
+                    
+                    grandTotalPresent += subjectPresent;
+                    grandTotalClasses += subjectTotal;
+                    
+                    row.push(`${subjectPresent}/${subjectTotal}`);
+                    row.push(subjectTotal > 0 ? ((subjectPresent / subjectTotal) * 100).toFixed(2) + '%' : '0%');
+                });
+                
+                row.push(grandTotalPresent, grandTotalClasses,
+                    grandTotalClasses > 0 ? ((grandTotalPresent / grandTotalClasses) * 100).toFixed(2) + '%' : '0%');
+                data.push(row);
+            });
+            
+            data.push([], ['--- SUMMARY ---'], []);
+            filteredSubjects.forEach(sub => {
+                const subjectRecords = filteredRecords.filter(r => r.subjectCode === sub.code);
+                const uniqueDates = [...new Set(subjectRecords.map(r => `${r.date}_${r.teacherName}`))];
+                data.push([`${sub.code} - ${sub.name}`, `Total Classes Conducted: ${uniqueDates.length}`]);
+            });
+            
+            data.push([], ['Report Generated On', new Date().toLocaleString()]);
+            exportToExcel(data, `FullYearlyReport_${dept}_${year}_Sem${semester}_Sec${section}`);
+        }
+
+        // =====================================================
+        // INIT
+        // =====================================================
+        async function init() {
+            try {
+                await initDB();
+                await initializeDefaultData();
+                showIntroAnimation();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showMessage('Error initializing app', 'error');
+            }
+        }
+
+        init();
+
+   </script>
+   
+</body>
+</html>
